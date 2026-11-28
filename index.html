@@ -360,6 +360,39 @@
     .dossier-head .mfield-label{display:none}
     .modal-panel.editing .dossier-head .mfield-label{display:block}
 
+    /* ── COVER GALLERY ──────────────────────────────────────────────────
+       A book's cover changes across reprints. The strip holds every edition
+       you have; the gold-ringed one is the default the grid shows. */
+    .cover-gal{display:flex;flex-direction:column;gap:.4rem;margin-top:.1rem}
+    .cover-gal-strip{display:flex;flex-wrap:wrap;gap:.3rem}
+    .cgt{position:relative;width:40px;height:60px;border:1px solid #2a2640;border-radius:2px;
+      overflow:hidden;cursor:pointer;background:#0b0a12;flex-shrink:0;transition:border-color .15s}
+    .cgt:hover{border-color:rgba(232,201,106,.45)}
+    .cgt img{width:100%;height:100%;object-fit:cover;display:block}
+    .cgt.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+    /* the default carries a star, so "which one does the grid use" is visible
+       at a glance rather than something you have to click to find out */
+    .cgt.def::after{content:'\2605';position:absolute;top:1px;right:2px;font-size:.6rem;
+      color:var(--gold-bright);text-shadow:0 0 3px #000,0 0 2px #000;line-height:1}
+    .cgt-yr{position:absolute;left:0;right:0;bottom:0;font-family:'Cinzel',serif;font-size:.48rem;
+      text-align:center;color:#e6dfd4;background:rgba(7,7,13,.82);padding:1px 0;letter-spacing:.04em}
+    .cover-gal-edit{display:flex;flex-direction:column;gap:.3rem;padding-top:.35rem;
+      border-top:1px solid var(--border)}
+    .cover-gal-lbl{font-family:'Cinzel',serif;font-size:.5rem;letter-spacing:.16em;
+      text-transform:uppercase;color:var(--text-muted)}
+    .cover-gal-row{display:flex;gap:.25rem}
+    .cover-gal-year{flex:1;min-width:0;background:var(--bg);border:1px solid #3a3650;border-radius:2px;
+      color:var(--text);font-family:'EB Garamond',serif;font-size:.8rem;padding:.25rem .4rem;outline:none}
+    .cover-gal-year:focus{border-color:var(--gold)}
+    .cover-gal-x{background:none;border:1px solid #3a3650;border-radius:2px;color:#c08080;
+      cursor:pointer;font-size:.7rem;padding:0 .4rem}
+    .cover-gal-x:hover{border-color:#c08080;background:rgba(192,128,128,.1)}
+    .cover-gal-def{font-family:'Cinzel',serif;font-size:.52rem;letter-spacing:.11em;
+      text-transform:uppercase;padding:.3rem;background:none;border:1px solid var(--border-gold);
+      color:var(--gold);border-radius:2px;cursor:pointer}
+    .cover-gal-def:hover{background:rgba(232,201,106,.1);color:var(--gold-bright)}
+    .cover-gal-def:disabled{opacity:.4;cursor:default;border-color:var(--border);color:var(--text-muted)}
+
     /* The four panels are picked from the rail, not from a strip at the foot of
        a column you had to scroll to reach. 2x2 so all four stay above the fold
        whatever the book's summary length. */
@@ -3144,6 +3177,7 @@ function openModal(bookId){
   document.getElementById('mSummaryView').innerHTML = sum || '<em style="color:var(--text-muted);font-style:italic">No summary added yet.</em>'
 
   // Cover — from global store (fetch on demand if not yet loaded)
+  loadCoverGallery(bookId)
   if(gb.cover_image){
     refreshModalCover(gb.cover_image)
   } else if(gb._coverPending){
@@ -3378,6 +3412,7 @@ function toggleEditMode(){
 
 function applyEditMode(on){
   modalEditMode=on
+  renderCoverGallery()
   // Update save button label based on role
   const saveBtn = document.getElementById('modalSaveBtn')
   if(saveBtn) saveBtn.textContent = isAdmin() ? 'Save Changes' : 'Submit for Review'
@@ -3513,8 +3548,12 @@ async function saveModalEdits(){
   const spoilerContent = tempSpoiler.innerHTML.trim()
   const containedWorks = serializeContainedTags()
   const gb = globalBooks[modalBookId] || {}
-  const coverChanged = pendingCover !== null
-  const coverToSave = coverChanged ? pendingCover : (gb.cover_image || null)
+  // The gallery owns the covers; books_global.cover_image just mirrors whichever
+  // one is default, so the grid never has to read the gallery table.
+  const galDefault = await saveCoverGallery(modalBookId)
+  const coverChanged = pendingCover !== null || galDefault !== null
+  const coverToSave = galDefault !== null ? galDefault
+                    : (pendingCover !== null ? pendingCover : (gb.cover_image || null))
 
 
 
@@ -3763,13 +3802,149 @@ async function saveModalEdits(){
 }
 
 
+// ── COVER GALLERY ─────────────────────────────────────────────────────────
+// Covers live in their own table and are fetched ONLY for the open book —
+// at ~20KB of base64 each, a gallery column on books_global would be dragged
+// into every read, and loadCovers() already exists because that hurts.
+//
+// books_global.cover_image stays as the default. Duplicated on purpose: the
+// grid keeps its fast path and never learns this table exists.
+let galCovers = []      // [{id, image, cover_year, is_default, _new, _dirty, _del}]
+let galSel    = -1
+let galBookId = null
+let galDirty  = false
+
+async function loadCoverGallery(bookId){
+  galCovers = []; galSel = -1; galBookId = bookId; galDirty = false
+  try{
+    const {data, error} = await supabase.from('book_covers')
+      .select('id,image,cover_year,is_default,sort_order')
+      .eq('book_id', bookId).order('sort_order', {ascending:true}).order('id', {ascending:true})
+    if(error) throw error
+    galCovers = (data || []).map(r => ({...r}))
+  }catch(e){
+    // No table yet (migration not run) — fall back to the single cover so the
+    // panel still works rather than going blank.
+    const gb = globalBooks[bookId] || {}
+    if(gb.cover_image) galCovers = [{id:null, image:gb.cover_image, cover_year:null, is_default:true}]
+  }
+  if(galCovers.length && !galCovers.some(c => c.is_default)) galCovers[0].is_default = true
+  const d = galCovers.findIndex(c => c.is_default)
+  galSel = d === -1 ? (galCovers.length ? 0 : -1) : d
+  renderCoverGallery()
+}
+
+function renderCoverGallery(){
+  const wrap = document.getElementById('coverGal')
+  const strip = document.getElementById('coverGalStrip')
+  if(!wrap || !strip) return
+  const live = galCovers.filter(c => !c._del)
+  // One cover is just "the cover" — no strip needed until there are choices.
+  wrap.style.display = (live.length > 1 || (live.length === 1 && modalEditMode)) ? 'flex' : 'none'
+  strip.innerHTML = live.map((c) => {
+    const i = galCovers.indexOf(c)
+    return '<div class="cgt' + (i === galSel ? ' sel' : '') + (c.is_default ? ' def' : '') + '"'
+      + ' onclick="coverGalPick(' + i + ')" title="' + (c.is_default ? 'Default cover' : 'Click to view') + '">'
+      + '<img src="' + c.image + '" alt=""/>'
+      + (c.cover_year ? '<span class="cgt-yr">' + esc(String(c.cover_year)) + '</span>' : '')
+      + '</div>'
+  }).join('')
+  const ed = document.getElementById('coverGalEdit')
+  if(ed) ed.style.display = (modalEditMode && galSel >= 0) ? 'flex' : 'none'
+  const cur = galCovers[galSel]
+  const yr = document.getElementById('coverGalYear')
+  if(yr) yr.value = (cur && cur.cover_year) ? cur.cover_year : ''
+  const df = document.getElementById('coverGalDef')
+  if(df){ df.disabled = !cur || !!cur.is_default
+          df.textContent = (cur && cur.is_default) ? 'Default cover' : 'Set as default' }
+  const dl = document.getElementById('coverGalDel')
+  if(dl) dl.style.display = live.length > 1 ? '' : 'none'
+}
+
+function coverGalPick(i){
+  if(!galCovers[i] || galCovers[i]._del) return
+  galSel = i
+  refreshModalCover(galCovers[i].image)
+  renderCoverGallery()
+}
+function coverGalSetYear(v){
+  const c = galCovers[galSel]; if(!c) return
+  const n = parseInt(v, 10)
+  c.cover_year = isNaN(n) ? null : n
+  c._dirty = true; galDirty = true
+  renderCoverGallery()
+  const yr = document.getElementById('coverGalYear')
+  if(yr && document.activeElement !== yr) yr.value = v
+}
+function coverGalMakeDefault(){
+  const c = galCovers[galSel]; if(!c) return
+  galCovers.forEach(x => { if(x.is_default){ x.is_default = false; x._dirty = true } })
+  c.is_default = true; c._dirty = true; galDirty = true
+  refreshModalCover(c.image)
+  renderCoverGallery()
+}
+function coverGalRemove(){
+  const c = galCovers[galSel]; if(!c) return
+  if(galCovers.filter(x => !x._del).length < 2) return
+  c._del = true; galDirty = true
+  const live = galCovers.filter(x => !x._del)
+  // Never leave a book without a default.
+  if(c.is_default && live.length){ live[0].is_default = true; live[0]._dirty = true }
+  galSel = galCovers.indexOf(live[0])
+  refreshModalCover(live[0] ? live[0].image : null)
+  renderCoverGallery()
+}
+
+// Returns the default cover's data-URI, so the caller can keep
+// books_global.cover_image in step with the gallery.
+async function saveCoverGallery(bookId){
+  if(!galDirty) return null
+  const live = galCovers.filter(c => !c._del)
+  try{
+    const gone = galCovers.filter(c => c._del && c.id)
+    if(gone.length) await supabase.from('book_covers').delete().in('id', gone.map(c => c.id))
+    // Clear every default FIRST: the partial unique index rejects two at once.
+    await supabase.from('book_covers').update({is_default:false}).eq('book_id', bookId)
+    for(let i = 0; i < live.length; i++){
+      const c = live[i]
+      const row = {book_id:bookId, image:c.image, cover_year:c.cover_year || null,
+                   is_default:!!c.is_default, sort_order:i, updated_at:new Date().toISOString()}
+      if(c.id){ const {error} = await supabase.from('book_covers').update(row).eq('id', c.id); if(error) throw error }
+      else {
+        const {data, error} = await supabase.from('book_covers').insert(row).select('id').single()
+        if(error) throw error
+        if(data) c.id = data.id
+      }
+      c._dirty = false; c._new = false
+    }
+    galCovers = live
+    galDirty = false
+  }catch(e){
+    console.error('saveCoverGallery:', e)
+    showToast('Covers could not be saved — has cover-gallery.sql been run?')
+    return null
+  }
+  const def = live.find(c => c.is_default) || live[0]
+  return def ? def.image : null
+}
+
+Object.assign(window, {coverGalPick, coverGalSetYear, coverGalMakeDefault, coverGalRemove})
+
 async function handleCoverUpload(input){
   const file=input.files[0]
   if(!file) return
-  // Compress to max 280px wide, JPEG 0.75
+  // Compress to max 280px wide, JPEG 0.78
   const compressed=await compressImage(file,280,0.78)
-  pendingCover=compressed
+  input.value = ''
+  // Appends to the gallery. The first cover a book gets is its default;
+  // later ones are extra editions until you promote one.
+  const first = galCovers.filter(c => !c._del).length === 0
+  galCovers.push({id:null, image:compressed, cover_year:null, is_default:first, _new:true, _dirty:true})
+  galSel = galCovers.length - 1
+  galDirty = true
+  if(first) pendingCover = compressed
   refreshModalCover(compressed)
+  renderCoverGallery()
 }
 
 function compressImage(file,maxW,quality){
@@ -7266,9 +7441,21 @@ Object.assign(window, {exportFullData, openImportPicker, handleImportFile, close
             <span class="mcp-text" id="modalCoverPhTitle"></span>
           </div>
         </div>
+        <div class="cover-gal" id="coverGal" style="display:none">
+          <div class="cover-gal-strip" id="coverGalStrip"></div>
+          <div class="cover-gal-edit" id="coverGalEdit" style="display:none">
+            <label class="cover-gal-lbl">Edition year</label>
+            <div class="cover-gal-row">
+              <input class="cover-gal-year" id="coverGalYear" type="number" inputmode="numeric"
+                     placeholder="e.g. 2010" min="1985" max="2100" oninput="coverGalSetYear(this.value)"/>
+              <button class="cover-gal-x" id="coverGalDel" onclick="coverGalRemove()" title="Remove this cover">&#10005;</button>
+            </div>
+            <button class="cover-gal-def" id="coverGalDef" onclick="coverGalMakeDefault()">Set as default</button>
+          </div>
+        </div>
         <div class="modal-upload-area" id="modalUploadArea">
           <button class="modal-upload-btn" onclick="document.getElementById('modalFileInput').click()">
-            &#8593; Upload Cover
+            &#8593; Add Cover
           </button>
           <input type="file" id="modalFileInput" accept="image/*" style="display:none"
             onchange="handleCoverUpload(this)"/>
