@@ -748,55 +748,61 @@
     }
 
     /* ── HELP: ANNOTATED INSCRIBE TOME ──────────────────── */
-    /* The form in the middle is a dead mock — no ids, no handlers, nothing
-       to submit. Callouts sit in the gutters either side and are tied to
-       their field by sharing its grid row, so the two always line up
-       without any measuring in JS. */
-    .hg-stage{display:grid;align-items:start;
-      grid-template-columns:minmax(0,1fr) minmax(300px,430px) minmax(0,1fr);
-      column-gap:1.5rem;row-gap:.9rem;padding:1.1rem 1.4rem 1.6rem}
-    /* Every child carries an explicit grid-row in the markup. Auto-placement
-       cannot be trusted here: it packs forward, so a right-hand note would
-       slide into the row of whichever field came before it. */
-    .hg-row{grid-column:2;position:relative}
-    .hg-note{align-self:center;position:relative;font-size:.88rem;line-height:1.5;
-      color:#cdc9c5;background:rgba(232,201,106,.045);
-      border:1px solid rgba(232,201,106,.26);border-radius:3px;
-      padding:.5rem .7rem;max-width:300px}
-    .hg-note b{display:flex;align-items:center;font-family:'Cinzel',serif;
-      font-size:.62rem;letter-spacing:.14em;
-      text-transform:uppercase;color:var(--gold-bright);margin-bottom:.25rem}
-    .hg-note.left {grid-column:1;justify-self:end}
-    .hg-note.right{grid-column:3;justify-self:start}
-    /* the pointer: a rule out to the gutter edge, capped with a dot */
-    .hg-note::after{content:'';position:absolute;top:50%;width:1.5rem;height:1px;
-      background:rgba(232,201,106,.4)}
-    .hg-note.left::after {left:100%}
-    .hg-note.right::after{right:100%}
-    .hg-note::before{content:'';position:absolute;top:50%;width:5px;height:5px;
-      margin-top:-2px;border-radius:50%;background:var(--gold);opacity:.75}
-    .hg-note.left::before {left:calc(100% + 1.5rem - 2px)}
-    .hg-note.right::before{right:calc(100% + 1.5rem - 2px)}
-    /* numbered badge shared by the field and its note */
-    .hg-num{display:inline-flex;align-items:center;justify-content:center;
-      width:1.05rem;height:1.05rem;border-radius:50%;flex-shrink:0;
-      background:var(--gold);color:#0a0808;font-family:'Cinzel',serif;
-      font-size:.56rem;font-weight:700;margin-right:.4rem}
-    .hg-row .hg-num{position:absolute;top:-.1rem;right:-.1rem;z-index:2;
-      box-shadow:0 0 0 3px var(--surface)}
-    .hg-row.cover .hg-num{right:auto;left:-.1rem}
-    /* Year sits at the form's left edge, where a corner badge would land on
-       top of its own label. That one rides inside the label instead. */
-    .hg-row .hg-num.inline{position:static;box-shadow:none;margin-right:.35rem}
-    .hg-lbl-num{display:flex;align-items:center}
+    /* Two columns: an inert mock of the form on the left — no ids, no
+       handlers, nothing submittable — and one stack of comments on the
+       right. Each comment shares a grid row with its field.
+       The leader is drawn from the FIELD, anchored to the mock input's own
+       box, so the dot always tags that field's right edge at its vertical
+       middle however tall the comment beside it happens to be. */
+    .hg-stage{--hg-form:340px;--hg-gap:1.6rem;--hg-cover:120px;--hg-year:130px;
+      --hg-rowgap:1.05rem;--hg-elbow:2.65rem;--hg-line:rgba(232,201,106,.5);
+      display:grid;grid-template-columns:var(--hg-form) minmax(0,1fr);
+      column-gap:var(--hg-gap);row-gap:var(--hg-rowgap);align-items:start;
+      padding:1.2rem 1.6rem 1.6rem}
+    .hg-row{grid-column:1;position:relative}
+    .hg-note{grid-column:2;align-self:center;font-size:.9rem;line-height:1.5;
+      color:#cdc9c5;background:rgba(232,201,106,.05);
+      border:1px solid rgba(232,201,106,.26);border-radius:3px;padding:.55rem .85rem}
+    .hg-note b{display:block;font-family:'Cinzel',serif;font-size:.62rem;letter-spacing:.14em;
+      text-transform:uppercase;color:var(--gold-bright);margin-bottom:.2rem}
+
+    /* STRAIGHT LEADER — field's right edge out to its comment.
+       z-index puts a long one OVER the field it crosses, not under it. */
+    .hg-wire{position:relative}
+    .hg-wire::after{content:'';position:absolute;top:50%;left:100%;z-index:3;
+      width:var(--hg-w,var(--hg-gap));height:1px;background:var(--hg-line)}
+    .hg-wire::before{content:'';position:absolute;top:50%;left:100%;z-index:4;
+      width:5px;height:5px;margin:-2px 0 0 -2px;border-radius:50%;background:var(--gold)}
+    /* the cover is narrower than the column, so its leader runs further */
+    .hg-wire.w-cover{--hg-w:calc(var(--hg-form) - var(--hg-cover) + var(--hg-gap))}
+
+    /* ELBOW LEADER — only Year needs one. Its comment sits a row higher, so
+       the leader climbs out of the Year box's top edge by --hg-elbow (the
+       row gap plus the label above the input) and then runs right, under
+       the comment's bottom edge. --hg-elbow is the one tuned number here:
+       it is what makes the horizontal arm meet the comment, so change it
+       only together with --hg-rowgap. */
+    .hg-elbow{position:relative}
+    .hg-elbow::before{content:'';position:absolute;left:50%;top:calc(-1 * var(--hg-elbow));
+      width:1px;height:var(--hg-elbow);background:var(--hg-line);z-index:3}
+    .hg-elbow::after{content:'';position:absolute;left:50%;top:calc(-1 * var(--hg-elbow));
+      width:calc(var(--hg-form) - var(--hg-year) / 2 + var(--hg-gap));
+      height:1px;background:var(--hg-line);z-index:3}
+    .hg-elbow-dot{position:absolute;left:50%;top:0;width:5px;height:5px;
+      margin:-2px 0 0 -2px;border-radius:50%;background:var(--gold);z-index:4}
+    /* the Year comment hangs from the bottom of its own row, which is where
+       the elbow's horizontal arm arrives */
+    .hg-note.hang{align-self:end}
+
     /* the mock controls: the real chrome, inert */
     .hg-ph{display:block;width:100%;background:var(--bg);border:1px solid #3a3650;
       border-radius:var(--radius);padding:.5rem .65rem;color:var(--text-muted);
       font-family:'EB Garamond',serif;font-size:.92rem}
     .hg-ph.sel{color:var(--text);font-family:'Cinzel',serif;font-size:.74rem;
       letter-spacing:.08em;display:flex;justify-content:space-between;align-items:center}
-    .hg-cover{width:120px;height:168px;border:1px dashed #3a3650;border-radius:var(--radius);
-      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;
+    .hg-cover{width:var(--hg-cover);height:168px;border:1px dashed #3a3650;
+      border-radius:var(--radius);display:flex;flex-direction:column;
+      align-items:center;justify-content:center;gap:.4rem;
       background:var(--bg);color:var(--text-muted)}
     .hg-cover span:first-child{font-size:1.6rem;color:var(--gold);opacity:.5}
     .hg-cover span:last-child{font-family:'Cinzel',serif;font-size:.54rem;letter-spacing:.14em;
@@ -807,13 +813,14 @@
       text-transform:uppercase}
     .hg-foot{grid-column:1 / -1;border-top:1px solid var(--border);margin-top:.5rem;
       padding-top:.9rem;font-size:.9rem;color:#b8b4be;font-style:italic;line-height:1.55}
-    /* Narrow: gutters collapse, each note drops under its own field and the
-       pointer rules would be aiming at nothing, so they go. */
-    @media(max-width:860px){
+    /* Narrow: the comment column drops under the form and every leader is
+       then aiming at nothing, so they go. */
+    @media(max-width:820px){
       .hg-stage{grid-template-columns:minmax(0,1fr);padding:1rem}
-      .hg-row,.hg-note.left,.hg-note.right{grid-column:1}
-      .hg-note{max-width:none;justify-self:stretch}
-      .hg-note::after,.hg-note::before{display:none}
+      .hg-row,.hg-note{grid-column:1}
+      .hg-note,.hg-note.hang{align-self:stretch}
+      .hg-wire::after,.hg-wire::before,
+      .hg-elbow::after,.hg-elbow::before,.hg-elbow-dot{display:none}
     }
 
     /* ── Inscribe Tome, promoted to the header ──────────── */
@@ -4507,6 +4514,7 @@ Object.assign(window, {
 
 // ── Copy Tome: clone an existing entry into the Inscribe form (everything except the cover) ──
 let copyPendingMeta = null
+let copyPendingSeries = null   // a copy's Series, which the form no longer asks for
 
 function copyTome(){
   const bk = BOOKS.find(b => b.id === modalBookId)
@@ -4536,17 +4544,17 @@ function copyTome(){
     age:               gb.age               || null
   }
   closeModal()
-  openInscribeModal()               // resets the form (and clears copyPendingMeta)
-  copyPendingMeta = meta            // so set the stash AFTER
+  openInscribeModal()               // resets the form (and clears both stashes)
+  copyPendingMeta   = meta          // so set the stashes AFTER
+  // Series is no longer a field on this form, so a copy would silently lose
+  // it. Carry it in a stash instead and write it on insert.
+  copyPendingSeries = bk.subject || null
   document.getElementById('itTitle').value  = bk.title
   document.getElementById('itAuthor').value = (bk.author && bk.author !== 'Unknown') ? bk.author : ''
   document.getElementById('itYear').value   = bk.year
   document.getElementById('itType').value   = bk.type
-  const subjSel = document.getElementById('itSubject')
-  if(bk.subject && ![...subjSel.options].some(o => o.value === bk.subject)){
-    subjSel.innerHTML += '<option value="' + esc(bk.subject) + '">' + esc(bk.subject) + '</option>'
-  }
-  subjSel.value = bk.subject || 'Standalone'
+  // Subject comes from the source's topic now, not its series.
+  document.getElementById('itTopic').value = gb.topic || ''
   document.getElementById('itNotes').value  = bk._notes || ''
   const msg = document.getElementById('inscribeMsg')
   msg.textContent = 'Copying \u201c' + srcTitle + '\u201d \u2014 all metadata carries over except the cover image. Amend the title (e.g. add [Special Edition]) and inscribe.'
@@ -4902,16 +4910,15 @@ Object.assign(window, {openHelpInscribe, closeHelpInscribe, closeHelpInscribeBg}
 function openInscribeModal(){
   // Reset form
   copyPendingMeta = null
+  copyPendingSeries = null
   document.getElementById('itTitle').value   = ''
   document.getElementById('itAuthor').value  = ''
   document.getElementById('itYear').value    = new Date().getFullYear()
   document.getElementById('itType').value    = 'Novel'
-  // Populate subject dropdown dynamically from current BOOKS subjects
-  const itSubjectEl = document.getElementById('itSubject')
-  const allSubjects = getAllSubjects()
-  itSubjectEl.innerHTML = allSubjects
-    .map(s=>'<option value="'+esc(s)+'">'+esc(s)+'</option>').join('')
-  itSubjectEl.value = 'Standalone'
+  // Subject is free text against the same suggestion list the book panel
+  // uses; refresh it so a topic added since page load is offered here too.
+  loadTopicList()
+  document.getElementById('itTopic').value = ''
   document.getElementById('itNotes').value   = ''
   document.getElementById('inscribeMsg').style.display = 'none'
   const dupe = document.getElementById('itDupeNote');  if(dupe) dupe.style.display = 'none'
@@ -4964,8 +4971,11 @@ async function saveInscribedTome(){
   const author  = document.getElementById('itAuthor').value.trim()
   const year    = parseInt(document.getElementById('itYear').value) || new Date().getFullYear()
   const type    = document.getElementById('itType').value
-  const subject = document.getElementById('itSubject').value
+  const topic   = document.getElementById('itTopic').value.trim()
   const notes   = document.getElementById('itNotes').value.trim()
+  // Series is not asked for at inscription. A new tome is Standalone until
+  // it is given a series in its own panel; a copy keeps the source's.
+  const subject = copyPendingSeries || 'Standalone'
 
   if(!title){ inscribeMsg('A tome without a name is just a mystery. Please add a title.'); return }
 
@@ -4995,16 +5005,20 @@ async function saveInscribedTome(){
     return
   }
 
-  // If this is a Copy, carry the source's extended metadata to the new tome (never the cover)
-  if(copyPendingMeta){
+  // Anything that lives in books_global rather than on custom_tomes goes in
+  // one upsert: a Copy's extended metadata (never the cover), and Subject,
+  // which is books_global.topic. Either alone is reason enough to write.
+  const metaSource = Object.assign({}, copyPendingMeta || {})
+  if(topic) metaSource.topic = topic
+  if(Object.keys(metaSource).length){
     const newId = 'custom-' + data.id
-    const metaPayload = Object.assign({book_id: newId}, copyPendingMeta, {updated_at: new Date().toISOString()})
+    const metaPayload = Object.assign({book_id: newId}, metaSource, {updated_at: new Date().toISOString()})
     const {data: mData, error: mError} = await supabase
       .from('books_global')
       .upsert(metaPayload, {onConflict:'book_id'})
       .select().single()
     if(mError){
-      console.error('Copy metadata save error:', mError)
+      console.error('Inscribe metadata save error:', mError)
     } else if(mData){
       globalBooks[newId] = {
         ...(globalBooks[newId] || {}),
@@ -5027,10 +5041,12 @@ async function saveInscribedTome(){
         setting:           mData.setting           || '',
         setting_list:      mData.setting_list      || '',
         characters:        mData.characters        || '',
-        age:               mData.age               || ''
+        age:               mData.age               || '',
+        topic:             mData.topic             || ''
       }
     }
     copyPendingMeta = null
+    copyPendingSeries = null
   }
 
   // Add to local custom tomes and merge into display
@@ -8041,8 +8057,16 @@ Object.assign(window, {exportFullData, openImportPicker, handleImportFile, close
             </div>
           </div>
           <div class="inscribe-field">
+            <!-- Subject, for real: this writes books_global.topic, the same
+                 column the book's own panel labels Subject. It used to write
+                 custom_tomes.subject, which the panel labels SERIES — which
+                 is why its default was Standalone. Series is no longer asked
+                 for here; a new tome is inscribed as Standalone and given a
+                 series in its own panel. Shares the panel's topicSuggest
+                 datalist, so the two offer the same vocabulary. -->
             <label class="inscribe-label">Subject</label>
-            <select class="inscribe-select" id="itSubject"><option value="Standalone">Standalone</option></select>
+            <input class="inscribe-input" id="itTopic" autocomplete="off"
+                   placeholder="Optional &mdash; e.g. Blood Angels, Horus Heresy" list="topicSuggest"/>
           </div>
         </div>
       </div>
@@ -8086,108 +8110,98 @@ Object.assign(window, {exportFullData, openImportPicker, handleImportFile, close
     <div style="flex:1;min-height:0;overflow-y:auto">
       <div class="hg-stage">
 
-        <!-- 1 · cover -->
-        <div class="hg-note left" style="grid-row:1">
-          <b><span class="hg-num">1</span>Cover</b>
-          Optional, and easy to skip now. Once the tome exists you can add
-          several covers from its own panel &mdash; each with an edition year
-          &mdash; and mark one as the default the shelf shows.
+        <!-- cover -->
+        <div class="hg-row" style="grid-row:1">
+          <div class="hg-cover hg-wire w-cover"><span>&#9869;</span><span>Upload Cover</span></div>
         </div>
-        <div class="hg-row cover" style="grid-row:1">
-          <span class="hg-num">1</span>
-          <div style="display:flex;gap:1rem;align-items:center">
-            <div class="hg-cover"><span>&#9869;</span><span>Upload Cover</span></div>
-            <div style="font-size:.86rem;color:var(--text-muted);font-style:italic">
-              A jpg or png. Portrait art reads best on the shelf.
-            </div>
-          </div>
+        <div class="hg-note" style="grid-row:1">
+          <b>Cover</b>
+          Optional, and easy to skip now. A jpg or png. Once the tome exists you
+          can add several covers from its own panel &mdash; each with an edition
+          year &mdash; and mark one as the default the shelf shows.
+          <i>Portrait art reads best at 5x7 on the shelf.</i>
         </div>
 
-        <!-- 2 · title -->
+        <!-- title -->
         <div class="hg-row" style="grid-row:2">
-          <span class="hg-num">2</span>
           <label class="inscribe-label">Title *</label>
-          <span class="hg-ph">e.g. The Renegade&rsquo;s Oath</span>
+          <span class="hg-ph hg-wire">e.g. The Renegade&rsquo;s Oath</span>
         </div>
-        <div class="hg-note right" style="grid-row:2">
-          <b><span class="hg-num">2</span>Title &mdash; the only required field</b>
-          As you type, the archive looks for a tome already catalogued under
-          that name. If it finds one it offers to open it instead, so you do
-          not end up with two of the same book.
+        <div class="hg-note" style="grid-row:2">
+          <b>Title &mdash; the only required field</b>
+          As you type, the archive looks for a tome already catalogued under that
+          name. If it finds one it offers to open it instead, so you do not end up
+          with two of the same book.
         </div>
 
-        <!-- 3 · author -->
+        <!-- author -->
         <div class="hg-row" style="grid-row:3">
-          <span class="hg-num">3</span>
           <label class="inscribe-label">Author</label>
-          <span class="hg-ph">e.g. Dan Abnett</span>
+          <span class="hg-ph hg-wire">e.g. Dan Abnett</span>
         </div>
-        <div class="hg-note right" style="grid-row:3">
-          <b><span class="hg-num">3</span>Author</b>
-          Suggestions appear from the first letter and narrow as you type.
-          Take one when it matches &mdash; it keeps the spelling identical to
-          every other book by that author, which is what makes the filter work.
+        <div class="hg-note" style="grid-row:3">
+          <b>Author</b>
+          Suggestions appear from the first letter and narrow as you type. Take one
+          when it matches &mdash; it keeps the spelling identical to every other book
+          by that author, which is what makes the filter work.
         </div>
 
-        <!-- 4 · year + classification -->
-        <div class="hg-note left" style="grid-row:4">
-          <b><span class="hg-num">4</span>Year</b>
-          First publication, not the year of your printing. Defaults to this
-          year if you leave it.
+        <!-- year comment sits a row above its field; the elbow reaches down to it -->
+        <div class="hg-note hang" style="grid-row:4">
+          <b>Year</b>
+          First publication, not the year of your printing. Defaults to this year if
+          you leave it.
         </div>
-        <div class="hg-row" style="grid-row:4">
-          <span class="hg-num">5</span>
+
+        <!-- year + classification share a line, as they do in the real modal -->
+        <div class="hg-row" style="grid-row:5">
           <div style="display:flex;gap:.7rem">
-            <!-- Year and Classification share a row, so Year carries its own
-                 badge on the left and the row badge (5) stays with
-                 Classification on the right. -->
-            <div style="width:130px;flex-shrink:0">
-              <label class="inscribe-label hg-lbl-num"><span class="hg-num inline">4</span>Year</label>
-              <span class="hg-ph sel"><span>2026</span></span>
+            <div style="width:var(--hg-year);flex-shrink:0">
+              <label class="inscribe-label">Year</label>
+              <span class="hg-ph sel hg-elbow"><span>2026</span><span class="hg-elbow-dot"></span></span>
             </div>
             <div style="flex:1;min-width:0">
               <label class="inscribe-label">Tome Classification</label>
-              <span class="hg-ph sel"><span>Novel</span><span style="opacity:.6">&#9662;</span></span>
+              <span class="hg-ph sel hg-wire"><span>Novel</span><span style="opacity:.6">&#9662;</span></span>
             </div>
           </div>
         </div>
-        <div class="hg-note right" style="grid-row:4">
-          <b><span class="hg-num">5</span>Tome Classification</b>
-          What kind of volume it is. Choosing <i>Omnibus</i> or <i>Anthology</i>
-          opens Contained Works in the book&rsquo;s own panel, where you list the
-          stories inside and cascade Owned/Read down to them.
+        <div class="hg-note" style="grid-row:5">
+          <b>Tome Classification</b>
+          What kind of volume it is. Choosing <i>Omnibus</i> or <i>Anthology</i> opens
+          Contained Works in the book&rsquo;s own panel, where you list the stories inside
+          and cascade Owned/Read down to them.
         </div>
 
-        <!-- 5 · subject -->
-        <div class="hg-note left" style="grid-row:5">
-          <b><span class="hg-num">6</span>Subject</b>
-          The broad subject the book belongs to, numbered series or not &mdash;
-          Horus Heresy, Blood Angels, Necromunda. Leave it on
-          <i>Standalone</i> if it belongs to nothing larger.
-        </div>
-        <div class="hg-row" style="grid-row:5">
-          <span class="hg-num">6</span>
-          <label class="inscribe-label">Subject</label>
-          <span class="hg-ph sel"><span>Standalone</span><span style="opacity:.6">&#9662;</span></span>
-        </div>
-
-        <!-- 6 · submit -->
+        <!-- subject -->
         <div class="hg-row" style="grid-row:6">
-          <span class="hg-num">7</span>
-          <div class="hg-submit">&#10022; Inscribe to Your Archive</div>
+          <label class="inscribe-label">Subject</label>
+          <span class="hg-ph hg-wire">Optional &mdash; e.g. Blood Angels, Horus Heresy</span>
         </div>
-        <div class="hg-note right" style="grid-row:6">
-          <b><span class="hg-num">7</span>Inscribe</b>
-          Writes the tome to your archive and opens nothing else. Faction
-          lineage, setting, timeline, characters, tags and the summary are all
-          added afterwards, from the book&rsquo;s own panel.
+        <div class="hg-note" style="grid-row:6">
+          <b>Subject</b>
+          The broad subject the volume sits under. Type freely; suggestions come
+          from the subjects already in the archive, the same list the book&rsquo;s own
+          panel offers. Series is a separate thing and is not asked for here &mdash;
+          a new tome is <i>Standalone</i> until you give it one in its own panel.
         </div>
 
-        <div class="hg-foot" style="grid-row:7">
+        <!-- submit -->
+        <div class="hg-row" style="grid-row:7">
+          <div class="hg-submit hg-wire">&#10022; Inscribe to Your Archive</div>
+        </div>
+        <div class="hg-note" style="grid-row:7">
+          <b>Inscribe</b>
+          Writes the tome to your archive and opens nothing else. Series, faction
+          lineage, setting, timeline, characters, tags and the summary are all added
+          afterwards, from the book&rsquo;s own panel.
+        </div>
+
+        <div class="hg-foot" style="grid-row:8">
           A tome you inscribe is yours alone until it is reviewed &mdash; it carries a
           <span style="font-style:normal;color:var(--gold)">Custom</span> mark on the shelf.
-          Nothing here is permanent: open the book, click the pencil, and every
-          field can be changed, including the title.
+          Nothing here is permanent: open the book, click the pencil, and every field can
+          be changed, including the title.
         </div>
 
       </div>
