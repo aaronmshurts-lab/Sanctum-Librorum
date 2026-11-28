@@ -476,7 +476,7 @@
       color:#ebe5da !important;font-family:inherit !important;font-size:.95rem !important;
       font-weight:500 !important;letter-spacing:0 !important;text-transform:none !important;
       font-style:normal !important}
-    #panelAI #mContainedView ul li{padding:.22rem 0}
+    #panelAI #mContainedView ul li{padding:.22rem 0 .22rem 1.1rem}
     #panelAI .appears-in-list li{padding:.22rem 0}
     #panelAI #mContainedView ul li .contained-link-arrow{font-size:.7rem !important;
       color:var(--gold) !important;opacity:.7}
@@ -933,8 +933,14 @@
   
     /* contained works list */
     #mContainedView ul{list-style:none;padding:0;margin:0}
-    #mContainedView ul li{padding:.15rem 0;color:#b8b2ac}
-    #mContainedView ul li::before{content:'❧ ';color:var(--gold);opacity:.6;font-size:.8rem}
+    /* Hanging indent. The bullet is a fixed 1.1rem box pulled back into the
+       left padding, so the first line starts at the list edge and every
+       wrapped line lands exactly under the title text, not under the bullet.
+       rem, not em — the ::before is .8rem while the li is .95rem, so an em
+       width and an em padding would not be the same distance. */
+    #mContainedView ul li{padding:.15rem 0 .15rem 1.1rem;color:#b8b2ac}
+    #mContainedView ul li::before{content:'❧';display:inline-block;width:1.1rem;
+      margin-left:-1.1rem;color:var(--gold);opacity:.6;font-size:.8rem}
   
     /* ── CONTAINED WORKS TAG INPUT ────────────────────────────── */
     .tag-input-wrap{border:1px solid #3a3650;border-radius:var(--radius);
@@ -1092,10 +1098,20 @@
     #mContainedView ul li .contained-link{
       color:var(--gold-bright);cursor:pointer;font-family:'Cinzel',serif;
       font-size:.78rem;letter-spacing:.04em;transition:color .15s;
-      display:inline-flex;align-items:baseline;gap:.3rem}
+      /* NOT inline-flex. A flex box is an atomic inline: it cannot break
+         internally, so a long title stayed one unbreakable lump, shoved the
+         bullet onto a line of its own and then ran past the column edge.
+         Plain inline wraps between words, which is the point. break-word is
+         the backstop for a single word wider than the column. */
+      display:inline;overflow-wrap:break-word}
     #mContainedView ul li .contained-link:hover{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
-    #mContainedView ul li .contained-link-arrow{font-size:.65rem;opacity:.6}
-    #mContainedView ul li::before{content:'❧ ';color:var(--gold);opacity:.5;font-size:.8rem}
+    /* margin, not a gap — inline-flex is gone. No whitespace precedes this
+       span in the markup, so the arrow has no break opportunity before it and
+       stays glued to the last word. */
+    #mContainedView ul li .contained-link-arrow{font-size:.65rem;opacity:.6;
+      margin-left:.3rem;white-space:nowrap}
+    #mContainedView ul li::before{content:'❧';display:inline-block;width:1.1rem;
+      margin-left:-1.1rem;color:var(--gold);opacity:.5;font-size:.8rem}
   
     .card-book-no{display:block;font-family:'Cinzel',serif;font-size:.52rem;
       letter-spacing:.1em;text-transform:uppercase;color:var(--gold);
@@ -3238,7 +3254,7 @@ function openModal(bookId){
         const clickable = !!target
         return '<li>' + (clickable
           ? '<span class="contained-link" onclick="openModalFromContained(\'' + t.id + '\',\'' + modalBookId + '\')" title="Open ' + esc(t.title) + '">'
-            + esc(t.title) + ' <span class="contained-link-arrow">&#8599;</span></span>'
+            + esc(t.title) + '<span class="contained-link-arrow">&#8599;</span></span>'
           : esc(t.title))
         + '</li>'
       }).join('') + '</ul>'
@@ -3735,7 +3751,7 @@ async function saveModalEdits(){
         const target = BOOKS.find(bk => bk.id === t.id)
         return '<li>' + (target
           ? '<span class="contained-link" onclick="openModalFromContained(\'' + t.id + '\',\'' + modalBookId + '\')" title="Open ' + esc(t.title) + '">'
-            + esc(t.title) + ' <span class="contained-link-arrow">&#8599;</span></span>'
+            + esc(t.title) + '<span class="contained-link-arrow">&#8599;</span></span>'
           : esc(t.title)) + '</li>'
       }).join('') + '</ul>'
     } else {
