@@ -10,7 +10,7 @@
     :root{
       --bg:#07070d;--surface:#0d0d18;--card:#111120;--card-hover:#181828;
       --gold:#e8c96a;--gold-bright:#f5d980;--gold-dim:rgba(232,201,106,.18);--gold-glow:rgba(232,201,106,.08);
-      --text:#e6dfd4;--text-muted:#8a8290;--border:#1e1c2e;--border-gold:rgba(232,201,106,.38);
+      --text:#eee9e1;--text-muted:#ada8b1;--border:#1e1c2e;--border-gold:rgba(232,201,106,.38);
       --owned:#3d8b6e;--read:#c9a84c;--wishlist:#8b5a9a;
       --owned-bg:rgba(61,139,110,.14);--read-bg:rgba(201,168,76,.11);--wishlist-bg:rgba(139,90,154,.14);
       --radius:3px;
@@ -75,11 +75,11 @@
     .h-aquila{color:var(--gold-bright);font-size:1.2rem;filter:drop-shadow(0 0 6px rgba(232,201,106,.5))}
     .h-title{font-family:'Cinzel',serif;font-size:1rem;font-weight:700;letter-spacing:.18em;
       color:var(--gold-bright);text-transform:uppercase;text-shadow:0 0 18px rgba(232,201,106,.35)}
-    .h-sub{font-family:'EB Garamond',serif;font-size:.8rem;color:#b0a898;font-style:italic;margin-left:.25rem}
+    .h-sub{font-family:'EB Garamond',serif;font-size:.8rem;color:#c8c2b7;font-style:italic;margin-left:.25rem}
     .h-right{display:flex;align-items:center;gap:1.25rem}
-    .h-email{font-size:.8rem;color:#aba3b2;font-style:italic;max-width:180px;
+    .h-email{font-size:.8rem;color:#c4bfc9;font-style:italic;max-width:180px;
       overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .btn-logout{padding:.35rem .85rem;background:none;border:1px solid var(--border);color:#aba3b2;
+    .btn-logout{padding:.35rem .85rem;background:none;border:1px solid var(--border);color:#c4bfc9;
       font-family:'Cinzel',serif;font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;
       cursor:pointer;transition:border-color .2s,color .2s;border-radius:var(--radius)}
     .btn-logout:hover{border-color:rgba(232,201,106,.5);color:var(--gold)}
@@ -99,8 +99,8 @@
       border-bottom:1px solid rgba(30,28,46,.5)}
     .ctrl-row:last-child{border-bottom:none}
     .rl{font-family:'Cinzel',serif;font-size:.69rem;letter-spacing:.14em;text-transform:uppercase;
-      color:#ddd7cc;white-space:nowrap;min-width:50px;margin-right:.2rem}
-    .pill{padding:.3rem .72rem;border:1px solid #3a3650;background:none;color:#cec8be;
+      color:#e7e3db;white-space:nowrap;min-width:50px;margin-right:.2rem}
+    .pill{padding:.3rem .72rem;border:1px solid #3a3650;background:none;color:#ddd8d2;
       font-family:'Cinzel',serif;font-size:.69rem;letter-spacing:.09em;text-transform:uppercase;
       cursor:pointer;transition:all .15s;border-radius:2px;white-space:nowrap}
     .pill:hover{border-color:rgba(232,201,106,.4);color:var(--text)}
@@ -122,9 +122,9 @@
       font-family:'EB Garamond',serif;font-size:.92rem;outline:none;border-radius:var(--radius);
       width:190px;transition:border-color .2s}
     .srch:focus{border-color:rgba(232,201,106,.5)}
-    .srch::placeholder{color:#9a94a2}
+    .srch::placeholder{color:#b8b4be}
     .subj-sel{min-width:160px;padding:.38rem .82rem;background:var(--surface);border:1px solid #3a3650;
-      color:#cec8be;font-family:'Cinzel',serif;font-size:.57rem;letter-spacing:.05em;
+      color:#ddd8d2;font-family:'Cinzel',serif;font-size:.57rem;letter-spacing:.05em;
       text-transform:uppercase;outline:none;border-radius:var(--radius);cursor:pointer;
       transition:border-color .2s;max-width:220px}
     .subj-sel:focus{border-color:rgba(232,201,106,.5)}
@@ -139,7 +139,7 @@
     .scroll-hint.on{display:inline}
     @keyframes hintPulse{0%,100%{opacity:.45}50%{opacity:1}}
     @media(prefers-reduced-motion:reduce){.scroll-hint{animation:none;opacity:.9}}
-    .rinfo{padding:.32rem 2rem;font-size:.86rem;color:#aba3b2;font-style:italic;background:var(--surface);
+    .rinfo{padding:.32rem 2rem;font-size:.86rem;color:#c4bfc9;font-style:italic;background:var(--surface);
       background:var(--bg);border-bottom:1px solid var(--border)}
 
     /* ── GRID & CARDS ── */
@@ -189,9 +189,9 @@
       margin:0 0 .1rem}
     /* Equal heights per row so the status buttons line up across the grid */
     .card.card-plate{height:100%}
-    .card-plate .c-meta{font-size:.84rem;font-style:italic;color:#9a94a0;margin-bottom:.6rem}
+    .card-plate .c-meta{font-size:.84rem;font-style:italic;color:#b8b4bc;margin-bottom:.6rem}
     .plate-chrono{font-family:'Cinzel',serif;font-size:.52rem;letter-spacing:.1em;
-      text-transform:uppercase;color:#a8aab8;opacity:.75;margin:-.35rem 0 .55rem}
+      text-transform:uppercase;color:#c2c4cd;opacity:.75;margin:-.35rem 0 .55rem}
     .card-plate .c-actions{margin-top:auto}
     .card-plate .sbtn{font-size:.52rem;padding:.4rem .15rem}
     
@@ -243,10 +243,10 @@
     .t-eBook{background:rgba(80,160,180,.15);border:1px solid rgba(80,160,180,.3);color:#90dcf0}
     .c-title{font-family:'Cinzel',serif;font-size:.96rem;font-weight:600;color:var(--text);
       line-height:1.35;margin-bottom:.22rem;flex:1}
-    .c-meta{font-size:.9rem;font-style:italic;color:#9a94a0;margin-bottom:.75rem}
+    .c-meta{font-size:.9rem;font-style:italic;color:#b8b4bc;margin-bottom:.75rem}
     .c-actions{display:flex;gap:.28rem}
     .sbtn{flex:1;padding:.38rem .1rem;border-radius:2px;border:1px solid #3a3650;background:none;
-      color:#b8b2ac;font-size:.68rem;font-family:'Cinzel',serif;letter-spacing:.06em;
+      color:#cdc9c5;font-size:.68rem;font-family:'Cinzel',serif;letter-spacing:.06em;
       text-transform:uppercase;cursor:pointer;transition:all .15s;display:flex;align-items:center;
       justify-content:center;gap:.18rem;white-space:nowrap}
     .sbtn:hover{color:var(--text);border-color:#444}
@@ -293,7 +293,7 @@
     .modal-status-row{display:flex;gap:.4rem}
     .modal-ctrl{display:flex;gap:.35rem;margin-left:auto}
     .modal-edit-btn,.modal-close-btn{width:30px;height:30px;border-radius:2px;border:1px solid #3a3650;
-      background:none;color:#b8b2ac;font-size:.85rem;cursor:pointer;display:flex;align-items:center;
+      background:none;color:#cdc9c5;font-size:.85rem;cursor:pointer;display:flex;align-items:center;
       justify-content:center;transition:all .15s}
     /* Text labels read better than glyphs in the Dossier's top bar. */
     .modal-edit-btn.mtxt,.modal-close-btn.mtxt{width:auto;height:auto;padding:.3rem .7rem;
@@ -375,7 +375,7 @@
     .cgt.def::after{content:'\2605';position:absolute;top:1px;right:2px;font-size:.6rem;
       color:var(--gold-bright);text-shadow:0 0 3px #000,0 0 2px #000;line-height:1}
     .cgt-yr{position:absolute;left:0;right:0;bottom:0;font-family:'Cinzel',serif;font-size:.48rem;
-      text-align:center;color:#e6dfd4;background:rgba(7,7,13,.82);padding:1px 0;letter-spacing:.04em}
+      text-align:center;color:#eee9e1;background:rgba(7,7,13,.82);padding:1px 0;letter-spacing:.04em}
     .cover-gal-edit{display:flex;flex-direction:column;gap:.3rem;padding-top:.35rem;
       border-top:1px solid var(--border)}
     .cover-gal-lbl{font-family:'Cinzel',serif;font-size:.5rem;letter-spacing:.16em;
@@ -422,17 +422,17 @@
        inline styles, so overriding them needs !important. */
     .dossier-grid .mfield-val,
     .dossier-grid .mfield-val.meta{font-style:normal !important;
-      color:#ebe5da !important;font-size:.95rem;font-weight:500;line-height:1.38}
+      color:#f1ede5 !important;font-size:.95rem;font-weight:500;line-height:1.38}
     .dossier-grid .mfield-label{color:var(--gold);opacity:.85}
     .dossier-grid .also-wrap .tag-pill,
-    .dossier-grid .tag-pill{font-style:normal;color:#ebe5da}
+    .dossier-grid .tag-pill{font-style:normal;color:#f1ede5}
 
     /* Order comes from the DOM now — the fields are emitted in reading
        order, so a plain 2-column grid lands them where they belong.
        CSS placement was fighting the flattened wrappers. */
-    .dossier-grid .mfield:has(#mSeries){grid-column:1;
+    .dossier-grid .mfield:has(#mTopic){grid-column:1;
       border-top:1px solid var(--border);padding-top:.75rem;margin-top:.45rem}
-    .dossier-grid .mfield:has(#mTopic){grid-column:2;
+    .dossier-grid .mfield:has(#mSeries){grid-column:2;
       border-top:1px solid var(--border);padding-top:.75rem;margin-top:.45rem}
     .dossier-grid > .tags-footer{grid-column:1 / -1;
       border-top:1px solid var(--border);padding:.7rem 0 .2rem;margin-top:.1rem}
@@ -441,7 +441,7 @@
     .dossier-grid .also-pill,
     .dossier-grid .char-pill{background:none !important;border:none !important;
       padding:0 !important;margin:0 !important;border-radius:0 !important;
-      color:#ebe5da !important;font-family:inherit !important;font-size:.95rem !important;
+      color:#f1ede5 !important;font-family:inherit !important;font-size:.95rem !important;
       font-weight:500 !important;letter-spacing:0 !important;text-transform:none !important;
       font-style:normal !important}
     .dossier-grid .also-wrap{gap:0;margin-top:.1rem}
@@ -473,7 +473,7 @@
     #panelAI .appears-in-list li .appears-in-link,
     #panelAI #mContainedView ul li,
     #panelAI #mContainedView ul li .contained-link{
-      color:#ebe5da !important;font-family:inherit !important;font-size:.95rem !important;
+      color:#f1ede5 !important;font-family:inherit !important;font-size:.95rem !important;
       font-weight:500 !important;letter-spacing:0 !important;text-transform:none !important;
       font-style:normal !important}
     #panelAI #mContainedView ul li{padding:.22rem 0 .22rem 1.1rem}
@@ -536,7 +536,7 @@
     .modal-upload-area{display:none}
     .modal-upload-area.visible{display:block}
     .modal-upload-btn{width:100%;padding:.45rem;background:none;border:1px dashed #3a3650;
-      color:#9a94a2;font-family:'Cinzel',serif;font-size:.55rem;letter-spacing:.1em;
+      color:#b8b4be;font-family:'Cinzel',serif;font-size:.55rem;letter-spacing:.1em;
       text-transform:uppercase;cursor:pointer;transition:all .15s;border-radius:2px}
     .modal-upload-btn:hover{border-color:var(--gold);color:var(--gold)}
 
@@ -544,10 +544,10 @@
     .mfield{display:flex;flex-direction:column;gap:.25rem}
     .mfield-label{font-family:'Cinzel',serif;font-size:.58rem;letter-spacing:.16em;
       text-transform:uppercase;color:var(--gold);opacity:.7}
-    .mfield-val{font-size:1rem;color:#ddd7cc;line-height:1.4}
+    .mfield-val{font-size:1rem;color:#e7e3db;line-height:1.4}
     .mfield-val.title{font-family:'Cinzel',serif;font-size:1.1rem;font-weight:600;
       color:var(--text);letter-spacing:.04em}
-    .mfield-val.meta{font-size:.88rem;font-style:italic;color:#9a94a2}
+    .mfield-val.meta{font-size:.88rem;font-style:italic;color:#b8b4be}
     
     
     .mfield-val.hidden{display:none}
@@ -574,23 +574,23 @@
       line-height:1.7;outline:none;min-height:0}
     .rte-editor:empty::before{content:attr(data-placeholder);color:var(--text-muted);
       font-style:italic;pointer-events:none}
-    .rte-editor b,.rte-editor strong{color:#e8dfd4;font-weight:700}
-    .rte-editor i,.rte-editor em{font-style:italic;color:#cfc9c0}
+    .rte-editor b,.rte-editor strong{color:#efe9e1;font-weight:700}
+    .rte-editor i,.rte-editor em{font-style:italic;color:#ddd9d3}
     .rte-editor u{text-decoration:underline;text-decoration-color:rgba(232,201,106,.5)}
     .rte-editor ul,.rte-editor ol{padding-left:1.4rem;margin:.3rem 0}
     .rte-editor li{margin:.15rem 0}
     .rte-editor blockquote{border-left:2px solid var(--gold);padding-left:.75rem;
-      margin:.4rem 0;color:#9a94a2;font-style:italic}
-    .mfield-val.summary{font-size:.9rem;color:#b8b2ac;line-height:1.6;
+      margin:.4rem 0;color:#b8b4be;font-style:italic}
+    .mfield-val.summary{font-size:.9rem;color:#cdc9c5;line-height:1.6;
       flex:1;overflow-y:auto;padding:.2rem 0;min-height:0}
-    .mfield-val.summary b,.mfield-val.summary strong{color:#e8dfd4;font-weight:700}
+    .mfield-val.summary b,.mfield-val.summary strong{color:#efe9e1;font-weight:700}
     .mfield-val.summary i,.mfield-val.summary em{font-style:italic}
     .mfield-val.summary u{text-decoration:underline;
       text-decoration-color:rgba(232,201,106,.5)}
     .mfield-val.summary ul,.mfield-val.summary ol{padding-left:1.4rem;margin:.3rem 0}
     .mfield-val.summary li{margin:.15rem 0}
     .mfield-val.summary blockquote{border-left:2px solid var(--gold);
-      padding-left:.75rem;margin:.4rem 0;color:#9a94a2;font-style:italic}
+      padding-left:.75rem;margin:.4rem 0;color:#b8b4be;font-style:italic}
 
     /* save btn */
     .modal-save-row{display:none;padding:.6rem 1.2rem 1rem;border-top:1px solid var(--border)}
@@ -601,13 +601,13 @@
       transition:opacity .2s}
     .modal-save-btn:hover{opacity:.88}
     .modal-cancel-btn{padding:.5rem 1rem;background:none;border:1px solid #3a3650;
-      color:#9a94a2;font-family:'Cinzel',serif;font-size:.65rem;letter-spacing:.12em;
+      color:#b8b4be;font-family:'Cinzel',serif;font-size:.65rem;letter-spacing:.12em;
       text-transform:uppercase;cursor:pointer;border-radius:var(--radius);transition:all .15s}
     .modal-cancel-btn:hover{border-color:#666;color:var(--text)}
 
     /* modal status buttons */
     .msbtn{padding:.42rem .9rem;border-radius:2px;border:1px solid #3a3650;background:none;
-      color:#b8b2ac;font-size:.6rem;font-family:'Cinzel',serif;letter-spacing:.07em;
+      color:#cdc9c5;font-size:.6rem;font-family:'Cinzel',serif;letter-spacing:.07em;
       text-transform:uppercase;cursor:pointer;transition:all .15s;display:flex;
       align-items:center;gap:.25rem}
     .msbtn:hover{color:var(--text);border-color:#555}
@@ -627,7 +627,7 @@
     /* card format badge colors match filter pills */
     .card-format{font-family:'Cinzel',serif;font-size:.64rem;letter-spacing:.1em;
       text-transform:uppercase;display:inline-block;padding:.15rem .45rem;
-      border-radius:2px;border:1px solid #3a3650;color:#b8b2ac;margin-top:.1rem;
+      border-radius:2px;border:1px solid #3a3650;color:#cdc9c5;margin-top:.1rem;
       align-self:flex-start}
     .card-format.t-Novel{background:rgba(65,120,200,.15);border-color:rgba(65,120,200,.4);color:#8abbff}
     .card-format.t-Novella{background:rgba(80,160,120,.15);border-color:rgba(80,160,120,.4);color:#8edfc0}
@@ -677,10 +677,10 @@
     .hier-title{font-family:'Cinzel',serif;font-size:1.3rem;font-weight:700;letter-spacing:.1em;
       color:var(--gold-bright);text-transform:uppercase;margin-top:.3rem;
       text-shadow:0 0 22px rgba(232,201,106,.3)}
-    .hier-apex{font-size:.95rem;color:#c0b8c8;font-style:italic;margin-top:.38rem}
+    .hier-apex{font-size:.95rem;color:#d3cdd8;font-style:italic;margin-top:.38rem}
     .hier-tabs{display:flex;gap:.3rem;flex-wrap:wrap;padding:.6rem 1.4rem 0;flex-shrink:0}
     .hier-tab{font-family:'Cinzel',serif;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;
-      padding:.45rem .8rem;background:none;border:1px solid #302c44;color:#aaa2b4;
+      padding:.45rem .8rem;background:none;border:1px solid #302c44;color:#c4beca;
       cursor:pointer;border-radius:2px;transition:all .16s}
     .hier-tab:hover{color:var(--gold-bright);border-color:var(--border-gold)}
     .hier-tab.active{color:var(--gold-bright);border-color:var(--border-gold);
@@ -701,8 +701,8 @@
       border-left:2px solid transparent;transition:background .15s}
     .hier-rl:hover{background:rgba(232,201,106,.05)}
     .hier-rl span:first-child{flex:1;font-family:'Cinzel',serif;font-size:.75rem;letter-spacing:.06em;
-      text-transform:uppercase;color:#b0a8b8;line-height:1.4}
-    .hier-rl span:last-child{font-size:.8rem;color:#6d6880;font-family:'Cinzel',serif}
+      text-transform:uppercase;color:#c8c2cd;line-height:1.4}
+    .hier-rl span:last-child{font-size:.8rem;color:#9995a6;font-family:'Cinzel',serif}
     .hier-rl.on{border-left-color:var(--gold);background:rgba(232,201,106,.08)}
     .hier-rl.on span:first-child{color:var(--gold-bright)}
     .hier-rl.on span:last-child{color:var(--gold)}
@@ -710,11 +710,11 @@
     .hier-results{flex:1;min-height:0;overflow-y:auto;padding:1rem 1.4rem 1.6rem;display:none}
     /* a lookup hit: the row that matched, then its lineage */
     .hier-hit{padding:.6rem 0 .7rem;border-bottom:1px solid rgba(30,28,46,.75)}
-    .hier-hit-t{font-size:1.04rem;color:#f2ece2;font-weight:600}
+    .hier-hit-t{font-size:1.04rem;color:#f6f2eb;font-weight:600}
     .hier-hit-p{margin-top:.38rem;font-size:.86rem;line-height:2}
     .hier-crumb{font-family:'Cinzel',serif;font-size:.72rem;letter-spacing:.07em;
       text-transform:uppercase;padding:.22rem .55rem;border-radius:2px;margin-right:.2rem;
-      border:1px solid #3a3650;color:#b0a8b8;background:none;cursor:pointer}
+      border:1px solid #3a3650;color:#c8c2cd;background:none;cursor:pointer}
     .hier-crumb:hover{border-color:var(--border-gold);color:var(--gold-bright)}
     /* gold ring = already a valid Faction value; plain = not in the vocabulary yet */
     .hier-crumb.known{border-color:rgba(232,201,106,.45);color:var(--gold)}
@@ -722,29 +722,98 @@
     .hier-crumb.self{font-weight:700;background:rgba(232,201,106,.07)}
     .hier-crumb.self.known{background:rgba(232,201,106,.16);color:var(--gold-bright)}
     .hier-sep{color:#4e4a5e;padding:0 .1rem}
-    .hier-empty{color:#a9a1ae;font-style:italic;padding:1.4rem .2rem;font-size:1rem}
-    .hier-count{font-size:.86rem;color:#a9a1ae;font-style:italic;margin-bottom:.8rem}
+    .hier-empty{color:#c3bdc6;font-style:italic;padding:1.4rem .2rem;font-size:1rem}
+    .hier-count{font-size:.86rem;color:#c3bdc6;font-style:italic;margin-bottom:.8rem}
     .hier-sec{font-family:'Cinzel',serif;font-size:.86rem;letter-spacing:.13em;text-transform:uppercase;
       color:var(--gold-bright);margin:1.5rem 0 .55rem;padding-bottom:.35rem;
       border-bottom:1px solid rgba(232,201,106,.28)}
     .hier-sec:first-child{margin-top:0}
     /* the tree rail: each row hangs off a vertical line, like the source charts */
     .hier-row{position:relative;font-size:1rem;line-height:1.55;padding:.24rem 0 .24rem 1rem;
-      color:#ddd7cf}
+      color:#e7e3dd}
     .hier-row::before{content:'';position:absolute;left:0;top:0;bottom:0;width:1px;
       background:rgba(232,201,106,.17)}
     .hier-row::after{content:'';position:absolute;left:0;top:.95em;width:.6rem;height:1px;
       background:rgba(232,201,106,.17)}
-    .hier-l0{margin-left:0;color:#f2ece2;font-weight:600}
-    .hier-l1{margin-left:1.6rem;font-size:.95rem;color:#cdc6bd}
-    .hier-l2{margin-left:3.2rem;font-size:.92rem;color:#c2bbb2}
+    .hier-l0{margin-left:0;color:#f6f2eb;font-weight:600}
+    .hier-l1{margin-left:1.6rem;font-size:.95rem;color:#dcd7d1}
+    .hier-l2{margin-left:3.2rem;font-size:.92rem;color:#d4cfc9}
     .hier-row b{color:var(--gold);font-weight:600}
     .hier-row .hier-arrow{color:var(--gold-bright);padding:0 .2rem}
-    .hier-note{font-size:.84rem;color:#a9a1ae;font-style:italic;
+    .hier-note{font-size:.84rem;color:#c3bdc6;font-style:italic;
       padding:.9rem 1.4rem 0;border-top:1px solid var(--border);flex-shrink:0}
     @media(max-width:700px){
       .hier-l1{margin-left:.9rem}.hier-l2{margin-left:1.8rem}
       .hier-panel{height:92vh}
+    }
+
+    /* ── HELP: ANNOTATED INSCRIBE TOME ──────────────────── */
+    /* The form in the middle is a dead mock — no ids, no handlers, nothing
+       to submit. Callouts sit in the gutters either side and are tied to
+       their field by sharing its grid row, so the two always line up
+       without any measuring in JS. */
+    .hg-stage{display:grid;align-items:start;
+      grid-template-columns:minmax(0,1fr) minmax(300px,430px) minmax(0,1fr);
+      column-gap:1.5rem;row-gap:.9rem;padding:1.1rem 1.4rem 1.6rem}
+    /* Every child carries an explicit grid-row in the markup. Auto-placement
+       cannot be trusted here: it packs forward, so a right-hand note would
+       slide into the row of whichever field came before it. */
+    .hg-row{grid-column:2;position:relative}
+    .hg-note{align-self:center;position:relative;font-size:.88rem;line-height:1.5;
+      color:#cdc9c5;background:rgba(232,201,106,.045);
+      border:1px solid rgba(232,201,106,.26);border-radius:3px;
+      padding:.5rem .7rem;max-width:300px}
+    .hg-note b{display:flex;align-items:center;font-family:'Cinzel',serif;
+      font-size:.62rem;letter-spacing:.14em;
+      text-transform:uppercase;color:var(--gold-bright);margin-bottom:.25rem}
+    .hg-note.left {grid-column:1;justify-self:end}
+    .hg-note.right{grid-column:3;justify-self:start}
+    /* the pointer: a rule out to the gutter edge, capped with a dot */
+    .hg-note::after{content:'';position:absolute;top:50%;width:1.5rem;height:1px;
+      background:rgba(232,201,106,.4)}
+    .hg-note.left::after {left:100%}
+    .hg-note.right::after{right:100%}
+    .hg-note::before{content:'';position:absolute;top:50%;width:5px;height:5px;
+      margin-top:-2px;border-radius:50%;background:var(--gold);opacity:.75}
+    .hg-note.left::before {left:calc(100% + 1.5rem - 2px)}
+    .hg-note.right::before{right:calc(100% + 1.5rem - 2px)}
+    /* numbered badge shared by the field and its note */
+    .hg-num{display:inline-flex;align-items:center;justify-content:center;
+      width:1.05rem;height:1.05rem;border-radius:50%;flex-shrink:0;
+      background:var(--gold);color:#0a0808;font-family:'Cinzel',serif;
+      font-size:.56rem;font-weight:700;margin-right:.4rem}
+    .hg-row .hg-num{position:absolute;top:-.1rem;right:-.1rem;z-index:2;
+      box-shadow:0 0 0 3px var(--surface)}
+    .hg-row.cover .hg-num{right:auto;left:-.1rem}
+    /* Year sits at the form's left edge, where a corner badge would land on
+       top of its own label. That one rides inside the label instead. */
+    .hg-row .hg-num.inline{position:static;box-shadow:none;margin-right:.35rem}
+    .hg-lbl-num{display:flex;align-items:center}
+    /* the mock controls: the real chrome, inert */
+    .hg-ph{display:block;width:100%;background:var(--bg);border:1px solid #3a3650;
+      border-radius:var(--radius);padding:.5rem .65rem;color:var(--text-muted);
+      font-family:'EB Garamond',serif;font-size:.92rem}
+    .hg-ph.sel{color:var(--text);font-family:'Cinzel',serif;font-size:.74rem;
+      letter-spacing:.08em;display:flex;justify-content:space-between;align-items:center}
+    .hg-cover{width:120px;height:168px;border:1px dashed #3a3650;border-radius:var(--radius);
+      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;
+      background:var(--bg);color:var(--text-muted)}
+    .hg-cover span:first-child{font-size:1.6rem;color:var(--gold);opacity:.5}
+    .hg-cover span:last-child{font-family:'Cinzel',serif;font-size:.54rem;letter-spacing:.14em;
+      text-transform:uppercase}
+    .hg-submit{width:100%;text-align:center;padding:.6rem;border-radius:var(--radius);
+      background:linear-gradient(180deg,#e8c96a,#c8a84c);color:#0a0808;
+      font-family:'Cinzel',serif;font-size:.72rem;font-weight:700;letter-spacing:.16em;
+      text-transform:uppercase}
+    .hg-foot{grid-column:1 / -1;border-top:1px solid var(--border);margin-top:.5rem;
+      padding-top:.9rem;font-size:.9rem;color:#b8b4be;font-style:italic;line-height:1.55}
+    /* Narrow: gutters collapse, each note drops under its own field and the
+       pointer rules would be aiming at nothing, so they go. */
+    @media(max-width:860px){
+      .hg-stage{grid-template-columns:minmax(0,1fr);padding:1rem}
+      .hg-row,.hg-note.left,.hg-note.right{grid-column:1}
+      .hg-note{max-width:none;justify-self:stretch}
+      .hg-note::after,.hg-note::before{display:none}
     }
 
     /* ── Inscribe Tome, promoted to the header ──────────── */
@@ -779,7 +848,7 @@
     .aos-toggle input:checked + .aos-track .aos-knob{transform:translateX(15px);background:var(--gold-bright)}
     .aos-toggle input:focus-visible + .aos-track{outline:2px solid var(--gold-bright);outline-offset:2px}
     .aos-label{font-family:'Cinzel',serif;font-size:.55rem;letter-spacing:.1em;
-      text-transform:uppercase;color:#aba3b2}
+      text-transform:uppercase;color:#c4bfc9}
     .aos-toggle input:checked ~ .aos-label{color:var(--gold-bright)}
 
     .timeline-section{margin-top:.7rem}
@@ -800,10 +869,10 @@
       text-transform:uppercase;color:var(--gold);opacity:.7;margin-bottom:.4rem;display:block}
     .bindings-pills{display:flex;flex-wrap:wrap;gap:.3rem}
     .binding-pill{padding:.25rem .55rem;border:1px solid #3a3650;background:none;
-      color:#9a94a2;font-family:'Cinzel',serif;font-size:.54rem;letter-spacing:.08em;
+      color:#b8b4be;font-family:'Cinzel',serif;font-size:.54rem;letter-spacing:.08em;
       text-transform:uppercase;cursor:pointer;border-radius:2px;transition:all .18s;
       white-space:nowrap}
-    .binding-pill:hover{border-color:rgba(232,201,106,.4);color:#cec8be}
+    .binding-pill:hover{border-color:rgba(232,201,106,.4);color:#ddd8d2}
     .binding-pill.active{background:var(--gold-dim);border-color:var(--gold);
       color:var(--gold-bright)}
     .binding-pill.ltd.active{background:rgba(232,201,106,.2);border-color:var(--gold-bright);
@@ -830,11 +899,11 @@
   
     .t-LastChancers{background:rgba(180,80,80,.12);border-color:rgba(180,80,80,.35);color:#e09090}
     .t-Mephiston{background:rgba(160,20,20,.15);border-color:rgba(200,40,40,.45);color:#ff8888}
-    .t-RavenGuard{background:rgba(60,60,80,.18);border-color:rgba(100,100,140,.4);color:#b0b0d0}
+    .t-RavenGuard{background:rgba(60,60,80,.18);border-color:rgba(100,100,140,.4);color:#c8c8de}
     .t-ScythesoftheEmperor{background:rgba(200,160,40,.12);border-color:rgba(200,160,40,.35);color:#e8cc70}
     .t-SpaceMarineLegends{background:rgba(80,110,180,.15);border-color:rgba(80,110,180,.4);color:#a0b8ff}
     .t-Tyranids{background:rgba(120,40,160,.15);border-color:rgba(160,60,200,.4);color:#d080ff}
-    .t-WhiteScars{background:rgba(220,220,220,.12);border-color:rgba(200,200,200,.4);color:#e8e8e8}
+    .t-WhiteScars{background:rgba(220,220,220,.12);border-color:rgba(200,200,200,.4);color:#efefef}
     .t-Ynnari{background:rgba(160,80,180,.15);border-color:rgba(180,100,200,.4);color:#d0a0e8}
   
     /* ── SUBMISSIONS ─────────────────────────────────────────── */
@@ -861,7 +930,7 @@
     .review-header h2{font-family:'Cinzel',serif;font-size:.9rem;letter-spacing:.14em;
       text-transform:uppercase;color:var(--gold-bright)}
     .review-close{width:30px;height:30px;border:1px solid #3a3650;background:none;
-      color:#b8b2ac;cursor:pointer;border-radius:2px;font-size:.9rem;
+      color:#cdc9c5;cursor:pointer;border-radius:2px;font-size:.9rem;
       display:flex;align-items:center;justify-content:center}
     .review-close:hover{border-color:#c85050;color:#f09090}
     .review-list{flex:1;overflow-y:auto;padding:.8rem}
@@ -874,7 +943,7 @@
     .review-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:.4rem}
     .review-title{font-family:'Cinzel',serif;font-size:.88rem;color:var(--gold-bright)}
     .review-meta{font-size:.78rem;color:var(--text-muted);font-style:italic}
-    .review-summary{font-size:.88rem;color:#cec8be;line-height:1.6;
+    .review-summary{font-size:.88rem;color:#ddd8d2;line-height:1.6;
       max-height:100px;overflow-y:auto;border-top:1px solid var(--border);
       padding-top:.4rem;margin-top:.2rem}
     .review-actions{display:flex;gap:.5rem;margin-top:.5rem;flex-wrap:wrap}
@@ -938,7 +1007,7 @@
        wrapped line lands exactly under the title text, not under the bullet.
        rem, not em — the ::before is .8rem while the li is .95rem, so an em
        width and an em padding would not be the same distance. */
-    #mContainedView ul li{padding:.15rem 0 .15rem 1.1rem;color:#b8b2ac}
+    #mContainedView ul li{padding:.15rem 0 .15rem 1.1rem;color:#cdc9c5}
     #mContainedView ul li::before{content:'❧';display:inline-block;width:1.1rem;
       margin-left:-1.1rem;color:var(--gold);opacity:.6;font-size:.8rem}
   
@@ -955,7 +1024,7 @@
       white-space:nowrap;max-width:200px}
     /* Free-text contained work with no catalogue entry — cannot receive a status cascade */
     .tag-pill-unlinked{background:rgba(120,120,140,.15);border-color:rgba(160,160,180,.35);
-      color:#a8aab8;border-style:dashed}
+      color:#c2c4cd;border-style:dashed}
     .tag-pill span{overflow:hidden;text-overflow:ellipsis}
     .tag-pill-remove{cursor:pointer;opacity:.6;font-size:.75rem;flex-shrink:0;
       background:none;border:none;color:var(--gold-bright);padding:0;line-height:1}
@@ -963,7 +1032,7 @@
     .tag-input-field{flex:1;min-width:120px;background:none;border:none;
       outline:none;color:var(--text);font-family:'EB Garamond',serif;
       font-size:.92rem;padding:.15rem .2rem}
-    .tag-input-field::placeholder{color:#9a94a2}
+    .tag-input-field::placeholder{color:#b8b4be}
     /* Fixed, not absolute. The Other Works panel scrolls, and an absolutely
        positioned dropdown is clipped by ANY ancestor with overflow — which is
        what cut the first result in half. .modal-overlay carries backdrop-filter
@@ -974,7 +1043,7 @@
       border:1px solid var(--border-gold);max-height:165px;
       overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,.5)}
     .tag-ac-item{padding:.3rem .7rem;cursor:pointer;font-size:.82rem;
-      color:#cec8be;border-bottom:1px solid var(--border);display:flex;
+      color:#ddd8d2;border-bottom:1px solid var(--border);display:flex;
       flex-direction:column;gap:0;transition:background .1s;line-height:1.25}
     .tag-ac-item:last-child{border-bottom:none}
     .tag-ac-item:hover,.tag-ac-item.focused{background:var(--card-hover)}
@@ -1032,14 +1101,14 @@
       margin-bottom:.55rem;display:block}
     .binding-quick-pills{display:flex;flex-wrap:wrap;gap:.25rem}
     .binding-quick-pill{padding:.22rem .5rem;border:1px solid #3a3650;
-      background:none;color:#9a94a2;font-family:'Cinzel',serif;font-size:.52rem;
+      background:none;color:#b8b4be;font-family:'Cinzel',serif;font-size:.52rem;
       letter-spacing:.07em;text-transform:uppercase;cursor:pointer;
       border-radius:2px;transition:all .15s;white-space:nowrap}
-    .binding-quick-pill:hover{border-color:rgba(232,201,106,.4);color:#cec8be}
+    .binding-quick-pill:hover{border-color:rgba(232,201,106,.4);color:#ddd8d2}
     .binding-quick-pill.active{background:var(--gold-dim);border-color:var(--gold);color:var(--gold-bright)}
     .binding-quick-pill.ltd.active{box-shadow:0 0 6px rgba(232,201,106,.4)}
     .binding-quick-close{margin-top:.6rem;width:100%;padding:.3rem;
-      background:none;border:1px solid #3a3650;color:#9a94a2;
+      background:none;border:1px solid #3a3650;color:#b8b4be;
       font-family:'Cinzel',serif;font-size:.55rem;letter-spacing:.1em;
       text-transform:uppercase;cursor:pointer;border-radius:2px;transition:all .15s}
     .binding-quick-close:hover{border-color:#666;color:var(--text)}
@@ -1171,7 +1240,7 @@
     .card-book-no{display:inline;font-family:'Cinzel',serif;font-size:.52rem;
       letter-spacing:.1em;text-transform:uppercase;color:var(--gold);opacity:.65}
     .card-chrono-no{display:inline;font-family:'Cinzel',serif;font-size:.52rem;
-      letter-spacing:.1em;text-transform:uppercase;color:#a8aab8;opacity:.75}
+      letter-spacing:.1em;text-transform:uppercase;color:#c2c4cd;opacity:.75}
     .card-order-sep{color:var(--text-muted);opacity:.4;font-size:.5rem}
   
     /* ── COVER LIGHTBOX ─────────────────────────────────────── */
@@ -1190,7 +1259,7 @@
       font-family:'Cinzel',serif;font-size:.55rem;letter-spacing:.08em;
       text-transform:uppercase;cursor:pointer;transition:all .15s;
       color:var(--text-muted);background:none;user-select:none}
-    .type-check-pill:hover{border-color:rgba(232,201,106,.4);color:#cec8be}
+    .type-check-pill:hover{border-color:rgba(232,201,106,.4);color:#ddd8d2}
     .type-check-pill.selected{background:var(--gold-dim);border-color:var(--gold);color:var(--gold-bright)}
     .type-check-pill.primary{border-color:var(--gold)!important;box-shadow:0 0 6px rgba(232,201,106,.2)}
     .type-check-pill.ltd-addon.selected{background:rgba(232,201,106,.15);border-color:var(--gold);color:var(--gold-bright);box-shadow:0 0 8px rgba(232,201,106,.3)}
@@ -1273,6 +1342,9 @@
           <button onclick="closeLogoMenu();openHierarchy('aos-factions')">&#10050; Grand Alliances</button>
           <button onclick="closeLogoMenu();openHierarchy('aos-realms')">&#10050; The Mortal Realms</button>
         </div>
+        <div class="logo-menu-rule"></div>
+        <div class="logo-menu-head">Help</div>
+        <button onclick="closeLogoMenu();openHelpInscribe()">&#10022; Inscribing a Tome</button>
       </div>
       <input type="file" id="importFileInput" accept=".xlsx,.xls" style="display:none" onchange="handleImportFile(event)"/>
       <span class="h-title">Sanctum Librorum</span>
@@ -4806,6 +4878,27 @@ Object.assign(window, {openHierarchy, closeHierarchy, closeHierarchyBg,
                        hierSearch, hierClearSearch, hierUseCrumb, pickHierSection})
 
 
+// ── HELP · INSCRIBING A TOME ─────────────────────────────────────────────
+// Static illustration: open, read, close. No state beyond whether it is up,
+// which Escape needs to know so it does not close the hierarchy instead.
+let helpOpen = false
+function openHelpInscribe(){
+  document.getElementById('helpInscribeModal').style.display = 'flex'
+  document.body.style.overflow = 'hidden'
+  helpOpen = true
+}
+function closeHelpInscribe(){
+  document.getElementById('helpInscribeModal').style.display = 'none'
+  document.body.style.overflow = ''
+  helpOpen = false
+}
+function closeHelpInscribeBg(e){ if(e.target.id === 'helpInscribeModal') closeHelpInscribe() }
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && helpOpen) closeHelpInscribe()
+})
+Object.assign(window, {openHelpInscribe, closeHelpInscribe, closeHelpInscribeBg})
+
+
 function openInscribeModal(){
   // Reset form
   copyPendingMeta = null
@@ -7623,7 +7716,7 @@ Object.assign(window, {exportFullData, openImportPicker, handleImportFile, close
                 &#8627; Sync Status to Contained Works
               </button>
             </div>
-            <div id="mContainedView" style="font-size:.85rem;color:#b8b2ac;line-height:1.8;margin-top:.3rem;max-height:150px;overflow-y:auto;padding-right:.3rem"></div>
+            <div id="mContainedView" style="font-size:.85rem;color:#cdc9c5;line-height:1.8;margin-top:.3rem;max-height:150px;overflow-y:auto;padding-right:.3rem"></div>
             <div class="modal-edit-field" id="mContainedEditWrap" style="position:relative">
               <div class="tag-input-wrap" id="containedTagWrap" onclick="focusTagInput()">
                 <input class="tag-input-field" id="containedTagInput"
@@ -7779,6 +7872,16 @@ Object.assign(window, {exportFullData, openImportPicker, handleImportFile, close
               </select>
             </div>
           <div class="mfield">
+            <span class="mfield-label">Subject</span>
+            <div class="mfield-val meta" id="mTopic"></div>
+            <input class="inscribe-input modal-edit-field" id="mTopicEdit" style="display:none"
+              placeholder="General topic — e.g. Blackstone Fortress" list="topicSuggest"/>
+            <datalist id="topicSuggest"></datalist>
+            <div class="modal-edit-field" style="display:none;font-size:.68rem;color:var(--text-muted);font-style:italic;margin-top:.2rem">
+              The broad topic a book belongs to, whether or not it is part of a numbered series.
+            </div>
+          </div>
+          <div class="mfield">
             <span class="mfield-label">Series</span>
             <!-- Primary series row: name + book number inline -->
             <div style="display:flex;align-items:baseline;gap:.75rem;flex-wrap:nowrap">
@@ -7803,16 +7906,6 @@ Object.assign(window, {exportFullData, openImportPicker, handleImportFile, close
                   style="width:100%;font-size:.82rem" autocomplete="off"
                   onkeydown="seriesExtraKeydown(event)"/>
               </div>
-            </div>
-          </div>
-          <div class="mfield">
-            <span class="mfield-label">Subject</span>
-            <div class="mfield-val meta" id="mTopic"></div>
-            <input class="inscribe-input modal-edit-field" id="mTopicEdit" style="display:none"
-              placeholder="General topic — e.g. Blackstone Fortress" list="topicSuggest"/>
-            <datalist id="topicSuggest"></datalist>
-            <div class="modal-edit-field" style="display:none;font-size:.68rem;color:var(--text-muted);font-style:italic;margin-top:.2rem">
-              The broad topic a book belongs to, whether or not it is part of a numbered series.
             </div>
           </div>
       <div class="tags-footer" id="tagsFooter">
@@ -7948,18 +8041,18 @@ Object.assign(window, {exportFullData, openImportPicker, handleImportFile, close
             </div>
           </div>
           <div class="inscribe-field">
-            <label class="inscribe-label">Subject / Series</label>
+            <label class="inscribe-label">Subject</label>
             <select class="inscribe-select" id="itSubject"><option value="Standalone">Standalone</option></select>
           </div>
         </div>
       </div>
 
-      <!-- notes -->
-      <div class="inscribe-field" style="margin-top:.4rem">
-        <label class="inscribe-label">Notes / Summary</label>
-        <textarea class="inscribe-textarea" id="itNotes"
-          placeholder="Add your own notes, synopsis, or thoughts on this tome…"></textarea>
-      </div>
+      <!-- Notes is no longer asked for at inscription — it is written in the
+           book's own panel afterwards. The field stays as a hidden carrier so
+           "copy this tome" still brings the source's notes across; dropping
+           the element outright would have thrown in all three places that
+           read it, and silently lost notes on every copy. -->
+      <input type="hidden" id="itNotes" value=""/>
 
       <div id="inscribeMsg" style="display:none;font-size:.85rem;padding:.5rem .8rem;
         border-radius:var(--radius);margin-bottom:.4rem"></div>
@@ -7967,6 +8060,137 @@ Object.assign(window, {exportFullData, openImportPicker, handleImportFile, close
       <button class="inscribe-submit" id="inscribeSubmitBtn" onclick="saveInscribedTome()">
         ✦ Inscribe to Your Archive
       </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ HELP · INSCRIBING A TOME ══════════════════ -->
+<!-- A dead mock of the Inscribe Tome form with a note beside each field.
+     Nothing here has an id or a handler: it is a picture, not a form, so it
+     can never be submitted and can never collide with the real modal's ids.
+     Every element carries its own grid-row so a note and its field stay
+     paired; renumber those to reorder, and the pointers follow. -->
+<div class="modal-overlay" id="helpInscribeModal" style="display:none" onclick="closeHelpInscribeBg(event)">
+  <div class="hier-panel" style="max-width:1100px;height:auto;max-height:92vh" onclick="event.stopPropagation()">
+    <div class="hier-head">
+      <div style="display:flex;align-items:flex-start;gap:1rem">
+        <div style="flex:1;min-width:0">
+          <div class="hier-eyebrow">Sanctum Librorum &middot; Help</div>
+          <div class="hier-title">Inscribing a Tome</div>
+          <div class="hier-apex">Adding a volume the catalogue does not yet hold. Only the title is required &mdash; everything else can follow later.</div>
+        </div>
+        <button class="modal-close-btn mtxt" onclick="closeHelpInscribe()" title="Close" style="flex-shrink:0">Close</button>
+      </div>
+    </div>
+
+    <div style="flex:1;min-height:0;overflow-y:auto">
+      <div class="hg-stage">
+
+        <!-- 1 · cover -->
+        <div class="hg-note left" style="grid-row:1">
+          <b><span class="hg-num">1</span>Cover</b>
+          Optional, and easy to skip now. Once the tome exists you can add
+          several covers from its own panel &mdash; each with an edition year
+          &mdash; and mark one as the default the shelf shows.
+        </div>
+        <div class="hg-row cover" style="grid-row:1">
+          <span class="hg-num">1</span>
+          <div style="display:flex;gap:1rem;align-items:center">
+            <div class="hg-cover"><span>&#9869;</span><span>Upload Cover</span></div>
+            <div style="font-size:.86rem;color:var(--text-muted);font-style:italic">
+              A jpg or png. Portrait art reads best on the shelf.
+            </div>
+          </div>
+        </div>
+
+        <!-- 2 · title -->
+        <div class="hg-row" style="grid-row:2">
+          <span class="hg-num">2</span>
+          <label class="inscribe-label">Title *</label>
+          <span class="hg-ph">e.g. The Renegade&rsquo;s Oath</span>
+        </div>
+        <div class="hg-note right" style="grid-row:2">
+          <b><span class="hg-num">2</span>Title &mdash; the only required field</b>
+          As you type, the archive looks for a tome already catalogued under
+          that name. If it finds one it offers to open it instead, so you do
+          not end up with two of the same book.
+        </div>
+
+        <!-- 3 · author -->
+        <div class="hg-row" style="grid-row:3">
+          <span class="hg-num">3</span>
+          <label class="inscribe-label">Author</label>
+          <span class="hg-ph">e.g. Dan Abnett</span>
+        </div>
+        <div class="hg-note right" style="grid-row:3">
+          <b><span class="hg-num">3</span>Author</b>
+          Suggestions appear from the first letter and narrow as you type.
+          Take one when it matches &mdash; it keeps the spelling identical to
+          every other book by that author, which is what makes the filter work.
+        </div>
+
+        <!-- 4 · year + classification -->
+        <div class="hg-note left" style="grid-row:4">
+          <b><span class="hg-num">4</span>Year</b>
+          First publication, not the year of your printing. Defaults to this
+          year if you leave it.
+        </div>
+        <div class="hg-row" style="grid-row:4">
+          <span class="hg-num">5</span>
+          <div style="display:flex;gap:.7rem">
+            <!-- Year and Classification share a row, so Year carries its own
+                 badge on the left and the row badge (5) stays with
+                 Classification on the right. -->
+            <div style="width:130px;flex-shrink:0">
+              <label class="inscribe-label hg-lbl-num"><span class="hg-num inline">4</span>Year</label>
+              <span class="hg-ph sel"><span>2026</span></span>
+            </div>
+            <div style="flex:1;min-width:0">
+              <label class="inscribe-label">Tome Classification</label>
+              <span class="hg-ph sel"><span>Novel</span><span style="opacity:.6">&#9662;</span></span>
+            </div>
+          </div>
+        </div>
+        <div class="hg-note right" style="grid-row:4">
+          <b><span class="hg-num">5</span>Tome Classification</b>
+          What kind of volume it is. Choosing <i>Omnibus</i> or <i>Anthology</i>
+          opens Contained Works in the book&rsquo;s own panel, where you list the
+          stories inside and cascade Owned/Read down to them.
+        </div>
+
+        <!-- 5 · subject -->
+        <div class="hg-note left" style="grid-row:5">
+          <b><span class="hg-num">6</span>Subject</b>
+          The broad subject the book belongs to, numbered series or not &mdash;
+          Horus Heresy, Blood Angels, Necromunda. Leave it on
+          <i>Standalone</i> if it belongs to nothing larger.
+        </div>
+        <div class="hg-row" style="grid-row:5">
+          <span class="hg-num">6</span>
+          <label class="inscribe-label">Subject</label>
+          <span class="hg-ph sel"><span>Standalone</span><span style="opacity:.6">&#9662;</span></span>
+        </div>
+
+        <!-- 6 · submit -->
+        <div class="hg-row" style="grid-row:6">
+          <span class="hg-num">7</span>
+          <div class="hg-submit">&#10022; Inscribe to Your Archive</div>
+        </div>
+        <div class="hg-note right" style="grid-row:6">
+          <b><span class="hg-num">7</span>Inscribe</b>
+          Writes the tome to your archive and opens nothing else. Faction
+          lineage, setting, timeline, characters, tags and the summary are all
+          added afterwards, from the book&rsquo;s own panel.
+        </div>
+
+        <div class="hg-foot" style="grid-row:7">
+          A tome you inscribe is yours alone until it is reviewed &mdash; it carries a
+          <span style="font-style:normal;color:var(--gold)">Custom</span> mark on the shelf.
+          Nothing here is permanent: open the book, click the pencil, and every
+          field can be changed, including the title.
+        </div>
+
+      </div>
     </div>
   </div>
 </div>
