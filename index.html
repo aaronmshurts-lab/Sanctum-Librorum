@@ -1108,7 +1108,13 @@
     /* ── DEPARTMENTO CARTOGRAPHICAE ──────────────────────────────── */
     .carto-panel{max-width:1280px;width:96vw;height:92vh;display:flex;flex-direction:column}
     .carto-body{flex:1;min-height:0;display:flex;gap:0}
-    .carto-stage{flex:1;min-width:0;position:relative;background:#ded3bb;overflow:hidden}
+    .carto-stage{flex:1;min-width:0;position:relative;background:#04050e;overflow:hidden}
+    .carto-key{display:flex;flex-direction:column;gap:.1rem}
+    .carto-key .ck-group{font-family:'Cinzel',serif;font-size:.54rem;letter-spacing:.12em;
+      text-transform:uppercase;color:var(--text-muted);margin:.5rem 0 .15rem}
+    .carto-key .ck-group:first-child{margin-top:0}
+    .carto-key .ck-row{display:flex;align-items:center;gap:.45rem;font-size:.8rem;color:#cdc9c5}
+    .carto-key .ck-row svg{flex-shrink:0}
     .carto-stage svg{display:block;width:100%;height:100%;cursor:grab}
     .carto-stage svg.dragging{cursor:grabbing}
     .carto-side{width:230px;flex-shrink:0;border-left:1px solid var(--border);
@@ -5172,10 +5178,10 @@ const WARP_POCKETS = [
   ['',  350,  130, 66, 0], ['',  560,  250, 58, 0], ['', 770, 365, 54, 0]
 ]
 
-// ── the chart surface ───────────────────────────────────────────────────
-// Everything that makes this read as a printed chart rather than a screen:
-// a displacement filter for organic nebula edges, a grain filter for the
-// paper, and a soft blur for the dust lanes.
+// ── the void ────────────────────────────────────────────────────────────
+// Deep space, not paper. The geometry below is unchanged from the chart
+// version — only fills and strokes differ — so the two styles stay one
+// codebase if the parchment is ever wanted back.
 function cartoDefs(){
   return '<defs>'
     + '<clipPath id="galClip"><ellipse cx="0" cy="0" rx="' + CARTO.a + '" ry="' + CARTO.b + '"/></clipPath>'
@@ -5184,48 +5190,45 @@ function cartoDefs(){
     + '<filter id="fCloud" x="-60%" y="-60%" width="220%" height="220%">'
     +   '<feTurbulence type="fractalNoise" baseFrequency="0.009 0.013" numOctaves="4" seed="11" result="n"/>'
     +   '<feDisplacementMap in="SourceGraphic" in2="n" scale="70" xChannelSelector="R" yChannelSelector="G"/>'
-    +   '<feGaussianBlur stdDeviation="4"/>'
+    +   '<feGaussianBlur stdDeviation="6"/>'
     + '</filter>'
     + '<filter id="fDust" x="-40%" y="-40%" width="180%" height="180%">'
     +   '<feTurbulence type="fractalNoise" baseFrequency="0.008 0.011" numOctaves="5" seed="29" result="n"/>'
     +   '<feDisplacementMap in="SourceGraphic" in2="n" scale="80" xChannelSelector="R" yChannelSelector="G"/>'
-    +   '<feGaussianBlur stdDeviation="5"/>'
+    +   '<feGaussianBlur stdDeviation="6"/>'
     + '</filter>'
-    // paper grain, laid over the whole chart at low opacity
-    + '<filter id="fGrain">'
-    +   '<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" seed="3"/>'
-    +   '<feColorMatrix type="saturate" values="0"/>'
-    + '</filter>'
-    // uneven staining, so the sheet is not a flat colour
-    + '<filter id="fStain" x="-20%" y="-20%" width="140%" height="140%">'
-    +   '<feTurbulence type="fractalNoise" baseFrequency="0.0013" numOctaves="5" seed="17"/>'
-    +   '<feColorMatrix type="saturate" values="0"/>'
-    +   '<feComponentTransfer><feFuncA type="table" tableValues="0 .5"/></feComponentTransfer>'
-    + '</filter>'
-    + '<radialGradient id="gVignette" cx="50%" cy="50%" r="62%">'
-    +   '<stop offset="55%" stop-color="#000" stop-opacity="0"/>'
-    +   '<stop offset="100%" stop-color="#3a2d1c" stop-opacity=".42"/>'
+    + '<radialGradient id="gCore">'
+    +   '<stop offset="0%"   stop-color="#fff6e0" stop-opacity=".9"/>'
+    +   '<stop offset="45%"  stop-color="#f6d9a0" stop-opacity=".45"/>'
+    +   '<stop offset="100%" stop-color="#d9a860" stop-opacity="0"/>'
+    + '</radialGradient>'
+    + '<radialGradient id="gHalo">'
+    +   '<stop offset="0%"   stop-color="#9fb6e8" stop-opacity=".16"/>'
+    +   '<stop offset="100%" stop-color="#9fb6e8" stop-opacity="0"/>'
     + '</radialGradient>'
     + '</defs>'
 }
 
+// The surrounding void, with a scatter of field stars beyond the disc.
 function cartoPaper(){
+  const rnd = mulberry32(90210)
+  let field = ''
+  for(let i = 0; i < 900; i++){
+    const x = -1100 + rnd() * 2200, y = -860 + rnd() * 1720
+    if((x*x)/(CARTO.a*CARTO.a) + (y*y)/(CARTO.b*CARTO.b) < 1.02) continue
+    field += '<circle cx="' + x.toFixed(0) + '" cy="' + y.toFixed(0) + '" r="'
+          + (0.7 + rnd() * 1.5).toFixed(1) + '" fill="#cfd8ef" opacity="'
+          + (0.1 + rnd() * 0.45).toFixed(2) + '"/>'
+  }
   return '<g id="lPaper">'
-    + '<rect x="-1100" y="-860" width="2200" height="1720" fill="#ded3bb"/>'
-    + '<rect x="-1100" y="-860" width="2200" height="1720" filter="url(#fStain)"'
-    +   ' fill="#8a7a56" opacity=".3"/>'
-    + '<rect x="-1100" y="-860" width="2200" height="1720" filter="url(#fGrain)"'
-    +   ' opacity=".07" style="mix-blend-mode:multiply"/>'
-    + '</g>'
+    + '<rect x="-1100" y="-860" width="2200" height="1720" fill="#04050e"/>'
+    + field + '</g>'
 }
 
-// ── the galaxy, as ink on paper ─────────────────────────────────────────
+// ── the galaxy, as light on dark ────────────────────────────────────────
 function cartoGalaxy(){
   const rnd = mulberry32(40000)
-  let dust = '', stars = ''
-  // Dust lanes first: big dark blobs along the arms, displaced into
-  // irregular shapes. These carry the galaxy's structure on a light sheet,
-  // where bright dots would be invisible.
+  let arms = '', dark = '', stars = '', neb = ''
   const ARMS = 4, TMAX = Math.PI * 3.4
   for(let arm = 0; arm < ARMS; arm++){
     const off = arm * (Math.PI * 2 / ARMS)
@@ -5234,29 +5237,47 @@ function cartoGalaxy(){
       const r = 42 * Math.exp(0.30 * t)
       if(r > CARTO.a) break
       const th = t + off + (rnd() - 0.5) * 0.11
-      const sp = (rnd() - 0.5) * (18 + r * 0.1)      // spread across the arm
+      const sp = (rnd() - 0.5) * (18 + r * 0.1)
       const x = Math.cos(th) * (r + sp)
       const y = Math.sin(th) * (r + sp) * (CARTO.b / CARTO.a)
       const rad = 16 + (r / CARTO.a) * 34 + rnd() * 14
-      dust += '<ellipse cx="' + x.toFixed(0) + '" cy="' + y.toFixed(0) + '" rx="' + rad.toFixed(0)
-           +  '" ry="' + (rad * 0.7).toFixed(0) + '" fill="#17160f" opacity="'
-           +  (0.13 + rnd() * 0.2).toFixed(2) + '"/>'
+      // star clouds glow; the lanes between them are what reads as dark
+      arms += '<ellipse cx="' + x.toFixed(0) + '" cy="' + y.toFixed(0) + '" rx="' + rad.toFixed(0)
+           +  '" ry="' + (rad * 0.7).toFixed(0) + '" fill="'
+           +  (rnd() > 0.78 ? '#f0dcb4' : '#c9d8f2') + '" opacity="'
+           +  (0.1 + rnd() * 0.16).toFixed(2) + '"/>'
+      // a dust lane trailing just inside each cloud
+      if(rnd() > 0.55){
+        const dr = r * 0.9
+        dark += '<ellipse cx="' + (Math.cos(th) * dr).toFixed(0) + '" cy="'
+             +  (Math.sin(th) * dr * (CARTO.b / CARTO.a)).toFixed(0) + '" rx="' + (rad * 0.8).toFixed(0)
+             +  '" ry="' + (rad * 0.5).toFixed(0) + '" fill="#05060f" opacity="'
+             +  (0.2 + rnd() * 0.3).toFixed(2) + '"/>'
+      }
     }
   }
-  // scattered field, as fine stipple
-  for(let i = 0; i < 1500; i++){
-    const th = rnd() * Math.PI * 2, rr = Math.pow(rnd(), 0.62)
+  // the crimson warp-tainted clouds the reference strews across the disc
+  for(let i = 0; i < 26; i++){
+    const th = rnd() * Math.PI * 2, rr = 0.25 + rnd() * 0.75
+    const x = Math.cos(th) * rr * CARTO.a, y = Math.sin(th) * rr * CARTO.b
+    neb += '<ellipse cx="' + x.toFixed(0) + '" cy="' + y.toFixed(0) + '" rx="'
+        + (55 + rnd() * 110).toFixed(0) + '" ry="' + (40 + rnd() * 80).toFixed(0)
+        + '" fill="#8e1430" opacity="' + (0.1 + rnd() * 0.2).toFixed(2) + '"/>'
+  }
+  for(let i = 0; i < 2600; i++){
+    const th = rnd() * Math.PI * 2, rr = Math.pow(rnd(), 0.55)
     const x = Math.cos(th) * rr * CARTO.a, y = Math.sin(th) * rr * CARTO.b
     stars += '<circle cx="' + x.toFixed(0) + '" cy="' + y.toFixed(0) + '" r="'
-          + (0.9 + rnd() * 1.9).toFixed(1) + '" fill="#2a2823" opacity="'
-          + (0.1 + rnd() * 0.3).toFixed(2) + '"/>'
+          + (0.7 + rnd() * 1.7).toFixed(1) + '" fill="#eef2ff" opacity="'
+          + (0.12 + rnd() * 0.5).toFixed(2) + '"/>'
   }
   return '<g id="lGalaxy" clip-path="url(#galClip)">'
-    + '<ellipse cx="0" cy="0" rx="' + CARTO.a + '" ry="' + CARTO.b + '" fill="#cfc3a8" opacity=".5"/>'
-    + '<g filter="url(#fDust)">' + dust + '</g>'
+    + '<ellipse cx="0" cy="0" rx="' + CARTO.a + '" ry="' + CARTO.b + '" fill="url(#gHalo)"/>'
+    + '<g filter="url(#fDust)">' + neb + '</g>'
+    + '<g filter="url(#fDust)">' + arms + '</g>'
+    + '<g filter="url(#fDust)">' + dark + '</g>'
     + stars
-    + '<ellipse cx="0" cy="0" rx="210" ry="128" fill="#6b6354" opacity=".2"/>'
-    + '<ellipse cx="0" cy="0" rx="120" ry="74"  fill="#514a3e" opacity=".22"/>'
+    + '<ellipse cx="0" cy="0" rx="300" ry="185" fill="url(#gCore)"/>'
     + '</g>'
 }
 
@@ -5274,12 +5295,10 @@ function cartoSegmenta(){
   let out = '<g clip-path="url(#galClip)">'
   SEGMENTA.forEach(s => {
     out += '<path d="' + wedge(t.x, t.y, s.a0, s.a1, R) + '" fill="' + s.c
-         + '" opacity=".1" stroke="#9c2a2a" stroke-opacity=".5" stroke-width="2"'
-         + ' stroke-dasharray="14 9"/>'
+         + '" opacity=".24" stroke="#dfe6f5" stroke-opacity=".5" stroke-width="2.5"/>'
   })
   out += '<circle cx="' + t.x + '" cy="' + t.y + '" r="' + CARTO.solarR
-       + '" fill="#9c7f3a" opacity=".1" stroke="#9c2a2a" stroke-opacity=".5"'
-       + ' stroke-width="2" stroke-dasharray="14 9"/>'
+       + '" fill="#8c7a3c" opacity=".26" stroke="#dfe6f5" stroke-opacity=".5" stroke-width="2.5"/>'
   out += '</g>'
   const L = [
     ['Segmentum Obscurus', -340, -350], ['Segmentum Pacificus', -800, 190],
@@ -5287,7 +5306,7 @@ function cartoSegmenta(){
     ['Segmentum Solar', -300, 160]
   ]
   L.forEach(([n, x, y]) => {
-    out += '<text x="' + x + '" y="' + y + '" text-anchor="middle" fill="#1f1c16" opacity=".75"'
+    out += '<text x="' + x + '" y="' + y + '" text-anchor="middle" fill="#f0e6cf" opacity=".8"'
          + ' font-family="Cinzel,serif" font-size="38" letter-spacing="3">' + esc(n) + '</text>'
   })
   return '<g id="lSeg">' + out + '</g>'
@@ -5295,34 +5314,31 @@ function cartoSegmenta(){
 
 // ── the Great Rift and the other warp wounds ────────────────────────────
 function cartoRift(){
-  let pockets = ''
+  let pockets = '', labels = ''
   WARP_POCKETS.forEach(([n, x, y, r]) => {
     pockets += '<circle cx="' + x + '" cy="' + y + '" r="' + (r * 0.6).toFixed(0)
-            +  '" fill="#8e1b5e" opacity=".34"/>'
+            +  '" fill="#b41f6a" opacity=".4"/>'
             +  '<circle cx="' + x + '" cy="' + y + '" r="' + (r * 0.34).toFixed(0)
-            +  '" fill="#3d0b2c" opacity=".4"/>'
-  })
-  let labels = ''
-  WARP_POCKETS.forEach(([n, x, y, r]) => {
-    if(!n) return
-    labels += '<text x="' + x + '" y="' + (y - r * 0.6 - 12) + '" text-anchor="middle" fill="#7d1550"'
-           +  ' font-family="Cinzel,serif" font-size="21" letter-spacing="1">' + esc(n) + '</text>'
+            +  '" fill="#ff8fd2" opacity=".3"/>'
+    if(n) labels += '<text x="' + x + '" y="' + (y - r * 0.6 - 12) + '" text-anchor="middle"'
+            +  ' fill="#ff9ed8" opacity=".9" font-family="Cinzel,serif" font-size="21"'
+            +  ' letter-spacing="1">' + esc(n) + '</text>'
   })
   return '<g id="lRift" clip-path="url(#galClip)">'
     + '<g filter="url(#fCloud)">'
-    +   '<path d="' + RIFT_PATH + '" fill="none" stroke="#8e1b5e" stroke-width="54" opacity=".34" stroke-linecap="round"/>'
+    +   '<path d="' + RIFT_PATH + '" fill="none" stroke="#b41f6a" stroke-width="54" opacity=".4" stroke-linecap="round"/>'
     +   pockets
     + '</g>'
-    + '<path d="' + RIFT_PATH + '" fill="none" stroke="#3d0b2c" stroke-width="15" opacity=".4"'
+    + '<path d="' + RIFT_PATH + '" fill="none" stroke="#ff8fd2" stroke-width="15" opacity=".28"'
     +   ' stroke-linecap="round" filter="url(#fCloud)"/>'
-    + '<path d="' + RIFT_PATH + '" fill="none" stroke="#c23a86" stroke-width="3" opacity=".5" stroke-linecap="round"/>'
+    + '<path d="' + RIFT_PATH + '" fill="none" stroke="#ffd0ee" stroke-width="3" opacity=".55" stroke-linecap="round"/>'
     + labels
-    + '<text x="330" y="-30" text-anchor="middle" fill="#7d1550" opacity=".9"'
+    + '<text x="330" y="-30" text-anchor="middle" fill="#ff9ed8" opacity=".95"'
     +   ' font-family="Cinzel,serif" font-size="40" letter-spacing="4"'
     +   ' transform="rotate(24 330 -30)">Cicatrix Maledictum</text>'
-    + '<text x="-560" y="470" fill="#1f1c16" opacity=".22" font-family="Cinzel,serif"'
+    + '<text x="-560" y="470" fill="#dfe6f5" opacity=".16" font-family="Cinzel,serif"'
     +   ' font-size="74" letter-spacing="10">Imperium Sanctus</text>'
-    + '<text x="140" y="-560" fill="#1f1c16" opacity=".22" font-family="Cinzel,serif"'
+    + '<text x="140" y="-560" fill="#dfe6f5" opacity=".16" font-family="Cinzel,serif"'
     +   ' font-size="74" letter-spacing="10">Imperium Nihilus</text>'
     + '</g>'
 }
@@ -5330,7 +5346,7 @@ function cartoRift(){
 // ── the Astronomican's reach, drawn as rays from Terra ──────────────────
 function cartoGrid(){
   const t = CARTO.terra
-  let out = '<g id="lGrid" clip-path="url(#galClip)" stroke="#6b5f45" stroke-opacity=".3" fill="none" stroke-width="1.2">'
+  let out = '<g id="lGrid" clip-path="url(#galClip)" stroke="#cfdaf0" stroke-opacity=".2" fill="none" stroke-width="1.3">'
   for(let r = 200; r <= 2400; r += 200) out += '<circle cx="' + t.x + '" cy="' + t.y + '" r="' + r + '"/>'
   for(let a = 0; a < 360; a += 7.5){
     const rad = a * Math.PI / 180
@@ -5359,6 +5375,48 @@ function cartoBookPins(){
   return at
 }
 
+// Every place is drawn in its kind's colour, so the map is readable by
+// category at a glance and the legend has something to key to. These are
+// the same five families the Setting badges use — one vocabulary, not two.
+const KIND_COLOUR = {void:'#8fb4e8', world:'#86d6a4', ground:'#e3b86c',
+                     vessel:'#c0a6e8', other:'#e8939f'}
+function placeColour(name){
+  const k = (GAZ[name] || {}).k
+  return KIND_COLOUR[PLACE_KIND_GROUP[k]] || '#cfd8ef'
+}
+
+// ── MARKS, one per place kind ───────────────────────────────────────────
+// SWAPPABLE. Each entry is an SVG path drawn in a 20x20 box whose origin is
+// its own centre, so -10,-10 is the top-left corner. To drop in your own
+// art, replace the path string: nothing else needs to change, and a kind
+// with no entry falls back to a plain disc. Keep them to flat paths with no
+// fill rules — these render at 14px across and detail is wasted.
+const KIND_MARK = {
+  'Segmentum':     'M0,-9 L9,0 L0,9 L-9,0 Z',
+  'Sector':        'M-8,-8 H8 V8 H-8 Z',
+  'Sub-sector':    'M-7,-7 H7 V7 H-7 Z M-7,0 H7 M0,-7 V7',
+  'Star System':   'M0,-9 L2.4,-2.6 L9,-2.6 L3.6,1.4 L5.6,8 L0,4 L-5.6,8 L-3.6,1.4 L-9,-2.6 L-2.4,-2.6 Z',
+  'World':         'M-7,0 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0 Z',
+  'Hive World':    'M-7,0 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0 Z M-7,-2.5 H7 M-5,2.5 H5',
+  'Moon':          'M-4.5,0 a4.5,4.5 0 1,0 9,0 a4.5,4.5 0 1,0 -9,0 Z',
+  'Craftworld':    'M0,-8 L7,8 L0,3.5 L-7,8 Z',
+  'Region':        'M-9,-5 H9 V5 H-9 Z',
+  'City':          'M-7,7 V-2 L0,-7 L7,-2 V7 Z',
+  'Hive City':     'M-8,8 V-1 L-4,-5 V8 M-2,8 V-6 L2,-9 V8 M4,8 V-3 L8,-6 V8',
+  'Fortress':      'M-8,8 V-4 H-5 V-7 H-2 V-4 H2 V-7 H5 V-4 H8 V8 Z',
+  'Ship':          'M-9,-2 L9,-2 L5,5 L-5,5 Z M0,-2 V-9',
+  'Fleet':         'M-9,1 L-1,1 L-3,5 L-7,5 Z M1,-4 L9,-4 L7,0 L3,0 Z',
+  'Space Station': 'M-8,0 H8 M0,-8 V8 M-4,-4 a5.7,5.7 0 1,0 8,8 a5.7,5.7 0 1,0 -8,-8 Z',
+  'Space Hulk':    'M-8,-3 L-2,-8 L6,-6 L9,1 L3,8 L-5,6 Z',
+  'The Warp':      'M-8,-4 C-4,-9 4,1 8,-4 M-8,4 C-4,-1 4,9 8,4',
+  'Webway':        'M-8,0 L-3,-6 L3,-6 L8,0 L3,6 L-3,6 Z'
+}
+function kindMark(kind, x, y){
+  const p = KIND_MARK[kind]
+  if(!p) return '<circle cx="' + x + '" cy="' + y + '" r="4.5"/>'
+  return '<path transform="translate(' + x + ',' + y + ') scale(.78)" d="' + p + '"/>'
+}
+
 function cartoDraw(){
   const svg = document.getElementById('cartoSvg')
   if(!svg) return
@@ -5369,30 +5427,31 @@ function cartoDraw(){
   if(on('lyrRift'))     out += cartoRift()
   if(on('lyrGrid'))     out += cartoGrid()
 
-  // every gazetteer place with coordinates, as a faint reference layer
   if(on('lyrPlaces')){
     out += '<g id="lPlaces">'
     for(const n in GAZ){
       const g = GAZ[n]
       if(typeof g.x !== 'number' || g.k === 'Segmentum') continue
-      out += '<circle cx="' + g.x + '" cy="' + g.y + '" r="3.5" fill="#3a342a" opacity=".7"/>'
-           + '<text x="' + (g.x + 8) + '" y="' + (g.y + 5) + '" fill="#3a342a" opacity=".8"'
-           + ' font-family="EB Garamond,serif" font-size="17">' + esc(n) + '</text>'
+      const c = placeColour(n)
+      out += '<g fill="' + c + '" stroke="' + c + '" stroke-width="1.6" opacity=".95">'
+           + kindMark(g.k, g.x, g.y) + '</g>'
+           + '<text x="' + (g.x + 14) + '" y="' + (g.y + 6) + '" fill="#e6ecfa" opacity=".9"'
+           + ' font-family="EB Garamond,serif" font-size="18"'
+           + ' style="paint-order:stroke;stroke:#04050e;stroke-width:4px">' + esc(n) + '</text>'
     }
     out += '</g>'
   }
 
-  // Space Marine homeworlds
   if(on('lyrChapters')){
     out += '<g id="lChapters">'
     CHAPTERS.forEach(([name, x, y, home]) => {
-      out += '<g class="chap"><path class="skull" d="' + chapMark(x, y) + '" fill="#1f1c16" opacity=".82"/>'
-           + '<text x="' + x + '" y="' + (y + 25) + '" text-anchor="middle" fill="#1f1c16"'
-           + ' opacity=".88" font-family="Cinzel,serif" font-size="15" letter-spacing=".5">'
-           + esc(name) + '</text>'
-           + (home ? '<text x="' + x + '" y="' + (y + 41) + '" text-anchor="middle" fill="#6b4a1f"'
-               + ' opacity=".85" font-family="EB Garamond,serif" font-size="14" font-style="italic">'
-               + esc(home) + '</text>' : '')
+      out += '<g class="chap"><path class="skull" d="' + chapMark(x, y) + '" fill="#e6ecfa" opacity=".9"/>'
+           + '<text x="' + x + '" y="' + (y + 25) + '" text-anchor="middle" fill="#e6ecfa"'
+           + ' opacity=".92" font-family="Cinzel,serif" font-size="15" letter-spacing=".5"'
+           + ' style="paint-order:stroke;stroke:#04050e;stroke-width:4px">' + esc(name) + '</text>'
+           + (home ? '<text x="' + x + '" y="' + (y + 41) + '" text-anchor="middle" fill="#e8c96a"'
+               + ' opacity=".85" font-family="EB Garamond,serif" font-size="14" font-style="italic"'
+               + ' style="paint-order:stroke;stroke:#04050e;stroke-width:4px">' + esc(home) + '</text>' : '')
            + '</g>'
     })
     out += '</g>'
@@ -5400,18 +5459,15 @@ function cartoDraw(){
 
   // Terra always gets a mark: it is the origin of the whole scheme
   out += '<g><rect x="' + (CARTO.terra.x - 76) + '" y="' + (CARTO.terra.y - 19)
-       + '" width="152" height="30" fill="#8c1f1f" opacity=".92" rx="2"/>'
+       + '" width="152" height="30" fill="#8c1f1f" rx="2" stroke="#e8c96a" stroke-width="1.5"/>'
        + '<text x="' + CARTO.terra.x + '" y="' + (CARTO.terra.y + 3) + '" text-anchor="middle"'
-       + ' fill="#f2e6cc" font-family="Cinzel,serif" font-size="20" letter-spacing="1">Terra &amp; Mars</text></g>'
+       + ' fill="#f8eed8" font-family="Cinzel,serif" font-size="20" letter-spacing="1">Terra &amp; Mars</text></g>'
 
   if(on('lyrTomes')){
     const at = cartoBookPins()
     out += '<g id="lTomes">'
     for(const n in at){
       const p = at[n]
-      // A small pulsing dot, not a sized ring. The count lives in the hover
-      // card; a ring that grew with it made the hit area swallow its
-      // neighbours, which is what made the map hard to use.
       out += '<g class="pin" data-place="' + esc(n) + '">'
            + '<circle class="halo" cx="' + p.x + '" cy="' + p.y + '" r="5"/>'
            + '<circle class="dot"  cx="' + p.x + '" cy="' + p.y + '" r="5"/>'
@@ -5420,21 +5476,37 @@ function cartoDraw(){
     }
     out += '</g>'
   }
-  // vignette and a plate border, last so they sit over everything
-  out += '<rect x="-1100" y="-860" width="2200" height="1720" fill="url(#gVignette)" pointer-events="none"/>'
   svg.innerHTML = out
   svg.setAttribute('viewBox', [cartoView.x, cartoView.y, cartoView.w, cartoView.h].join(' '))
   cartoLegendText()
 }
 
-// A small winged-skull-ish mark for a Chapter: a cross on a disc. Simple
+// A small winged mark for a Chapter: a disc between two wings. Simple
 // shapes only — this is drawn at 15px and anything finer turns to mud.
 function chapMark(x, y){
   return 'M ' + (x-9) + ',' + y + ' a 9,9 0 1,0 18,0 a 9,9 0 1,0 -18,0 Z'
        + ' M ' + (x-16) + ',' + (y-3) + ' l 7,-4 l 0,8 Z'
        + ' M ' + (x+16) + ',' + (y-3) + ' l -7,-4 l 0,8 Z'
 }
+// The key, generated from KIND_MARK and the colour families rather than
+// written out by hand, so adding a kind adds a legend row automatically.
+function cartoKeyHtml(){
+  let out = ''
+  for(const g in PLACE_KIND_GROUPS){
+    const col = KIND_COLOUR[g] || '#cfd8ef'
+    out += '<div class="ck-group">' + esc(PLACE_KIND_GROUPS[g].label) + '</div>'
+    PLACE_KIND_GROUPS[g].kinds.forEach(k => {
+      out += '<div class="ck-row"><svg viewBox="-11 -11 22 22" width="17" height="17">'
+           + '<g fill="' + col + '" stroke="' + col + '" stroke-width="1.6">'
+           + kindMark(k, 0, 0) + '</g></svg><span>' + esc(k) + '</span></div>'
+    })
+  }
+  return out
+}
+
 function cartoLegendText(){
+  const key = document.getElementById('cartoKey')
+  if(key && !key.dataset.built){ key.innerHTML = cartoKeyHtml(); key.dataset.built = '1' }
   const el = document.getElementById('cartoLegend')
   if(!el) return
   const at = cartoBookPins()
@@ -9464,7 +9536,7 @@ Object.assign(window, {exportFullData, openImportPicker, handleImportFile, close
         <div style="flex:1;min-width:0">
           <div class="hier-eyebrow">Sanctum Librorum &middot; Departmento Cartographicae</div>
           <div class="hier-title">The Milky Way Galaxy</div>
-          <div class="hier-apex" id="cartoApex">Drawn as a chart of record. Segmenta radiate from Terra; warp phenomena and Chapter homeworlds are placed by segmentum, so positions within one are approximate.</div>
+          <div class="hier-apex" id="cartoApex">Segmenta radiate from Terra. Warp phenomena and Chapter homeworlds are placed by segmentum, so positions within one are approximate.</div>
         </div>
         <button class="modal-close-btn mtxt" onclick="closeCarto()" title="Close" style="flex-shrink:0">Close</button>
       </div>
@@ -9484,7 +9556,7 @@ Object.assign(window, {exportFullData, openImportPicker, handleImportFile, close
         <label class="carto-lyr"><input type="checkbox" id="lyrGalaxy" checked onchange="cartoDraw()"> Galaxy</label>
         <label class="carto-lyr"><input type="checkbox" id="lyrSegmenta" checked onchange="cartoDraw()"> Segmenta</label>
         <label class="carto-lyr"><input type="checkbox" id="lyrRift" checked onchange="cartoDraw()"> Great Rift</label>
-        <label class="carto-lyr"><input type="checkbox" id="lyrGrid" onchange="cartoDraw()"> Grid</label>
+        <label class="carto-lyr"><input type="checkbox" id="lyrGrid" checked onchange="cartoDraw()"> Grid</label>
         <label class="carto-lyr"><input type="checkbox" id="lyrChapters" onchange="cartoDraw()"> Chapter homeworlds</label>
         <label class="carto-lyr"><input type="checkbox" id="lyrPlaces" onchange="cartoDraw()"> All places</label>
         <label class="carto-lyr"><input type="checkbox" id="lyrTomes" checked onchange="cartoDraw()"> Tomes</label>
@@ -9494,6 +9566,8 @@ Object.assign(window, {exportFullData, openImportPicker, handleImportFile, close
         <div class="carto-hits" id="cartoHits"></div>
         <h4>Reading the map</h4>
         <div class="carto-note" id="cartoLegend"></div>
+        <h4>Key</h4>
+        <div class="carto-key" id="cartoKey"></div>
       </div>
     </div>
   </div>
