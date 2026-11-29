@@ -1117,6 +1117,27 @@
     .carto-key .ck-row svg{flex-shrink:0}
     .carto-stage svg{display:block;width:100%;height:100%;cursor:grab}
     .carto-stage svg.dragging{cursor:grabbing}
+    .carto-stage.naming svg{cursor:crosshair}
+    .carto-stage.naming .pmark{cursor:pointer}
+    .carto-stage.naming .pmark:hover{opacity:1}
+    /* the hover card doubles as the place form */
+    .carto-pop.editing{max-width:330px;width:330px}
+    .carto-pop .gz-row{margin-bottom:.45rem;position:relative}
+    .carto-pop .gz-row label{display:block;font-family:'Cinzel',serif;font-size:.54rem;
+      letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:.15rem}
+    .carto-pop .gz-row input,.carto-pop .gz-row select,.carto-pop .gz-row textarea{width:100%}
+    .carto-pop .gz-row textarea{resize:vertical;font-family:'EB Garamond',serif;
+      font-size:.86rem;padding:.35rem .5rem}
+    .carto-pop .gz-coord{font-size:.66rem;color:var(--text-muted);font-style:italic;
+      margin:.1rem 0 .5rem}
+    .carto-pop .gz-btns{display:flex;gap:.35rem}
+    .carto-pop .gz-btns button{flex:1;padding:.32rem;border:1px solid #3a3650;border-radius:2px;
+      background:none;color:#cdc9c5;cursor:pointer;font-family:'Cinzel',serif;
+      font-size:.58rem;letter-spacing:.1em;text-transform:uppercase}
+    .carto-pop .gz-btns button:hover{border-color:var(--gold);color:var(--gold-bright)}
+    .carto-pop .gz-btns .gz-save{border-color:var(--border-gold);color:var(--gold-bright)}
+    .carto-pop .gz-btns .gz-del{flex:0 0 auto;padding:.32rem .6rem}
+    .carto-pop .gz-btns .gz-del:hover{border-color:#c05050;color:#f09090}
     .carto-side{width:230px;flex-shrink:0;border-left:1px solid var(--border);
       padding:.9rem 1rem;overflow-y:auto;background:var(--surface)}
     .carto-side h4{font-family:'Cinzel',serif;font-size:.6rem;letter-spacing:.14em;
@@ -3327,7 +3348,8 @@ async function showApp(user){
     loadUserBooks().catch(e    => console.error('loadUserBooks failed:', e)),
     loadHiddenBooks().catch(e  => console.error('loadHiddenBooks failed:', e)),
     loadCustomSubjects().catch(e => console.error('loadCustomSubjects failed:', e)),
-    loadPlaceKinds().catch(e => console.error('loadPlaceKinds failed:', e))
+    loadPlaceKinds().catch(e => console.error('loadPlaceKinds failed:', e)),
+    loadUserGazetteer().catch(e => console.error('loadUserGazetteer failed:', e))
   ])
   // Custom tomes load AFTER globalBooks so their merge doesn't get clobbered
   await loadCustomTomes().catch(e => console.error('loadCustomTomes failed:', e))
@@ -5416,6 +5438,20 @@ function kindMark(kind, x, y){
   return '<path transform="translate(' + x + ',' + y + ') scale(.78)" d="' + p + '"/>'
 }
 
+function cartoEditToggled(){
+  const on = cartoEditOn()
+  const note = document.getElementById('cartoEditNote')
+  if(note) note.style.display = on ? 'block' : 'none'
+  const stage = document.getElementById('cartoStage')
+  if(stage) stage.classList.toggle('naming', on)
+  // You cannot click a place you cannot see, so naming mode turns the
+  // places layer on. Turning naming off leaves it on, deliberately.
+  const pl = document.getElementById('lyrPlaces')
+  if(on && pl && !pl.checked) pl.checked = true
+  if(!on) gazCloseForm()
+  cartoDraw()
+}
+
 function cartoDraw(){
   const svg = document.getElementById('cartoSvg')
   if(!svg) return
@@ -5432,8 +5468,9 @@ function cartoDraw(){
       const g = GAZ[n]
       if(typeof g.x !== 'number' || g.k === 'Segmentum') continue
       const c = placeColour(n)
-      out += '<g fill="' + c + '" stroke="' + c + '" stroke-width="1.6" opacity=".95">'
-           + kindMark(g.k, g.x, g.y) + '</g>'
+      out += '<g class="pmark" data-place="' + esc(n) + '" fill="' + c + '" stroke="' + c
+           + '" stroke-width="1.6" opacity=".95">' + kindMark(g.k, g.x, g.y)
+           + '<circle cx="' + g.x + '" cy="' + g.y + '" r="11" fill="transparent" stroke="none"/></g>'
            + '<text x="' + (g.x + 14) + '" y="' + (g.y + 6) + '" fill="#e6ecfa" opacity=".9"'
            + ' font-family="EB Garamond,serif" font-size="18"'
            + ' style="paint-order:stroke;stroke:#04050e;stroke-width:4px">' + esc(n) + '</text>'
@@ -5608,12 +5645,29 @@ let cartoOpen = false
   const svg   = document.getElementById('cartoSvg')
   if(stage && svg){
     svg.addEventListener('mousedown', e => {
-      cartoDrag = {sx:e.clientX, sy:e.clientY, vx:cartoView.x, vy:cartoView.y}
+      cartoDrag = {sx:e.clientX, sy:e.clientY, vx:cartoView.x, vy:cartoView.y,
+                   moved:false}
       svg.classList.add('dragging')
+    })
+    // A click that moved the view is a pan, not a pick. Without this every
+    // drag would end by opening the form wherever you let go.
+    svg.addEventListener('click', e => {
+      if(!cartoEditOn()) return
+      if(cartoDrag && cartoDrag.moved) return
+      const mark = e.target.closest ? e.target.closest('[data-place]') : null
+      const pt = cartoPointAt(e.clientX, e.clientY)
+      if(mark){
+        const nm = mark.dataset.place
+        const g = GAZ[nm]
+        gazOpenForm(nm, g ? {x:g.x, y:g.y} : pt, e.clientX, e.clientY)
+      } else {
+        gazOpenForm(null, pt, e.clientX, e.clientY)
+      }
     })
     window.addEventListener('mouseup', () => { cartoDrag = null; svg.classList.remove('dragging') })
     window.addEventListener('mousemove', e => {
       if(!cartoDrag) return
+      if(Math.abs(e.clientX - cartoDrag.sx) + Math.abs(e.clientY - cartoDrag.sy) > 4) cartoDrag.moved = true
       const r = svg.getBoundingClientRect()
       const sx = cartoView.w / r.width, sy = cartoView.h / r.height
       cartoView.x = cartoDrag.vx - (e.clientX - cartoDrag.sx) * sx
@@ -5629,17 +5683,33 @@ let cartoOpen = false
     }, {passive:false})
     // pins: hover to list, click a title to open that book
     svg.addEventListener('mouseover', e => {
+      if(gazEditing) return               // a form is open; leave it alone
       const pin = e.target.closest ? e.target.closest('.pin') : null
       if(pin) cartoPopShow(pin.dataset.place, e.clientX, e.clientY)
     })
-    stage.addEventListener('mouseleave', cartoPopHide)
+    stage.addEventListener('mouseleave', () => { if(!gazEditing) cartoPopHide() })
     const pop = document.getElementById('cartoPop')
-    if(pop) pop.addEventListener('click', e => {
-      const btn = e.target.closest('button[data-book]')
-      if(!btn) return
-      closeCarto()
-      openModal(btn.dataset.book)
-    })
+    if(pop){
+      pop.addEventListener('click', e => {
+        const book = e.target.closest('button[data-book]')
+        if(book){ closeCarto(); openModal(book.dataset.book); return }
+        if(e.target.closest('#gzSave'))   { gazSaveForm();   return }
+        if(e.target.closest('#gzCancel')) { gazCloseForm();  return }
+        if(e.target.closest('#gzDelete')) { gazDeleteForm(); return }
+      })
+      // parent suggestions, on mousedown so the pick beats the blur
+      pop.addEventListener('mousedown', e => {
+        const p = e.target.closest('button[data-parent]')
+        if(!p) return
+        e.preventDefault()
+        document.getElementById('gzParent').value = p.dataset.parent
+        document.getElementById('gzParentAc').style.display = 'none'
+      })
+      pop.addEventListener('keydown', e => {
+        if(e.key === 'Escape'){ e.stopPropagation(); gazCloseForm() }
+        if(e.key === 'Enter' && e.target.id !== 'gzNote'){ e.preventDefault(); gazSaveForm() }
+      })
+    }
   }
   const hits = document.getElementById('cartoHits')
   if(hits) hits.addEventListener('click', e => {
@@ -5648,6 +5718,160 @@ let cartoOpen = false
   })
 }
 document.addEventListener('keydown', e => { if(e.key === 'Escape' && cartoOpen) closeCarto() })
+
+
+// ════════════════════════════════════════════════════════════════════════
+//  PLACE EDITOR — naming worlds straight off the map
+// ════════════════════════════════════════════════════════════════════════
+// With Name places on, a click anywhere on the chart opens a form at those
+// coordinates. Click empty space to add a world, click an existing mark to
+// rename it, change its kind, or re-parent it. Everything lands in gazUser
+// and is merged over the built-in table, so a name added here is
+// immediately available to Setting autocomplete, to paths, and to pins.
+let gazEditing = null      // the place being edited, or null for a new one
+
+function cartoEditOn(){
+  const e = document.getElementById('lyrEdit')
+  return e && e.checked
+}
+
+// Turn a click in the stage into galaxy coordinates.
+function cartoPointAt(clientX, clientY){
+  const svg = document.getElementById('cartoSvg')
+  const r = svg.getBoundingClientRect()
+  // viewBox is letterboxed by preserveAspectRatio, so the scale is the
+  // smaller of the two and the slack is split evenly. Using width alone
+  // puts every click off by the letterbox margin.
+  const sc = Math.max(cartoView.w / r.width, cartoView.h / r.height)
+  const drawnW = cartoView.w / sc, drawnH = cartoView.h / sc
+  const padX = (r.width - drawnW) / 2, padY = (r.height - drawnH) / 2
+  return {
+    x: cartoView.x + (clientX - r.left - padX) * sc,
+    y: cartoView.y + (clientY - r.top  - padY) * sc
+  }
+}
+
+function gazFormHtml(name, pt){
+  const g = name ? (GAZ[name] || {}) : {}
+  const kinds = Object.keys(PLACE_KIND_GROUPS).map(grp =>
+      '<optgroup label="' + esc(PLACE_KIND_GROUPS[grp].label) + '">'
+    + PLACE_KIND_GROUPS[grp].kinds.map(k =>
+        '<option value="' + esc(k) + '"' + (k === g.k ? ' selected' : '') + '>'
+        + esc(k) + '</option>').join('')
+    + '</optgroup>').join('')
+  const isMine = !!gazUser[name]
+  const isBuiltIn = name && !!GAZ_BUILTIN[name]
+  return '<h5>' + (name ? 'Edit place' : 'Name this place') + '</h5>'
+    + (name ? '<div class="cp-path">' + esc(gazPathString(name)) + '</div>' : '')
+    + '<div class="gz-row"><label>Name</label>'
+    +   '<input class="inscribe-input" id="gzName" autocomplete="off" value="'
+    +   esc(name || '') + '" placeholder="e.g. Vigilus"/></div>'
+    + '<div class="gz-row"><label>Kind</label>'
+    +   '<select class="inscribe-select" id="gzKind"><option value="">— not set —</option>'
+    +   kinds + '</select></div>'
+    + '<div class="gz-row"><label>Within</label>'
+    +   '<input class="inscribe-input" id="gzParent" autocomplete="off" value="'
+    +   esc(g.p || '') + '" placeholder="Parent place — leave empty for none"'
+    +   ' oninput="gazParentLookup()"/>'
+    +   '<div class="carto-ac" id="gzParentAc" style="display:none"></div></div>'
+    + '<div class="gz-row"><label>Note</label>'
+    +   '<textarea class="inscribe-input" id="gzNote" rows="2" placeholder="Optional">'
+    +   esc(g.n || '') + '</textarea></div>'
+    + '<div class="gz-coord">at ' + Math.round(pt.x) + ', ' + Math.round(pt.y)
+    +   (isBuiltIn ? ' · built in' : isMine ? ' · yours' : '') + '</div>'
+    + '<div class="gz-btns">'
+    +   '<button type="button" class="gz-save" id="gzSave">Save</button>'
+    +   '<button type="button" id="gzCancel">Cancel</button>'
+    +   (name ? '<button type="button" class="gz-del" id="gzDelete">'
+        + (isBuiltIn && !isMine ? 'Hide' : 'Delete') + '</button>' : '')
+    + '</div>'
+}
+
+function gazOpenForm(name, pt, clientX, clientY){
+  const pop = document.getElementById('cartoPop')
+  const stage = document.getElementById('cartoStage')
+  if(!pop || !stage) return
+  gazEditing = {name: name || null, x: pt.x, y: pt.y}
+  pop.classList.add('editing')
+  pop.innerHTML = gazFormHtml(name, pt)
+  const r = stage.getBoundingClientRect()
+  pop.style.display = 'block'
+  const w = pop.offsetWidth, h = pop.offsetHeight
+  let left = clientX - r.left + 16, top = clientY - r.top + 14
+  if(left + w > r.width - 8) left = Math.max(8, clientX - r.left - w - 16)
+  if(top + h > r.height - 8) top = Math.max(8, r.height - h - 8)
+  pop.style.left = left + 'px'
+  pop.style.top = top + 'px'
+  const nm = document.getElementById('gzName')
+  if(nm){ nm.focus(); nm.select() }
+}
+
+function gazCloseForm(){
+  const pop = document.getElementById('cartoPop')
+  if(pop){ pop.classList.remove('editing'); pop.style.display = 'none'; pop.innerHTML = '' }
+  gazEditing = null
+}
+
+function gazParentLookup(){
+  const inp = document.getElementById('gzParent')
+  const ac  = document.getElementById('gzParentAc')
+  if(!inp || !ac) return
+  const hits = gazSuggest(inp.value, 7).filter(h => h !== (gazEditing || {}).name)
+  if(!hits.length){ ac.style.display = 'none'; ac.innerHTML = ''; return }
+  ac.innerHTML = hits.map(h =>
+    '<button type="button" data-parent="' + esc(h) + '">' + esc(h)
+    + '<small>' + esc((GAZ[h] || {}).k || '') + '</small></button>').join('')
+  ac.style.display = 'block'
+}
+
+async function gazSaveForm(){
+  if(!gazEditing) return
+  const name   = (document.getElementById('gzName').value || '').trim()
+  const kind   = document.getElementById('gzKind').value || ''
+  const parent = (document.getElementById('gzParent').value || '').trim()
+  const note   = (document.getElementById('gzNote').value || '').trim()
+  if(!name){ showToast('A place needs a name'); return }
+
+  // A parent that is not itself a place would leave the path broken, and a
+  // place cannot contain itself.
+  if(parent && !gazFind(parent)){ showToast('No place called “' + parent + '”'); return }
+  if(parent && placeKey(parent) === placeKey(name)){ showToast('A place cannot sit inside itself'); return }
+  // walking up from the proposed parent must not come back round to us
+  let cur = parent ? gazFind(parent) : null, guard = 0
+  while(cur && guard++ < 24){
+    if(placeKey(cur) === placeKey(name)){ showToast('That would make a loop'); return }
+    cur = (GAZ[cur] || {}).p
+  }
+
+  const old = gazEditing.name
+  if(old && old !== name){
+    // renaming: drop the old key, and hide the built-in if that is what it was
+    delete gazUser[old]
+    if(GAZ_BUILTIN[old]) gazUser[old] = {del: true}
+  }
+  gazUser[name] = {k: kind || 'World', p: parent ? gazFind(parent) : null,
+                   x: Math.round(gazEditing.x), y: Math.round(gazEditing.y),
+                   n: note || undefined}
+  gazRebuild()
+  gazCloseForm()
+  cartoDraw()
+  const {error} = await saveUserGazetteer()
+  showToast(error ? 'Could not save the place' : (old ? 'Place updated' : 'Place added'))
+}
+
+async function gazDeleteForm(){
+  if(!gazEditing || !gazEditing.name) return
+  const name = gazEditing.name
+  if(GAZ_BUILTIN[name]) gazUser[name] = {del: true}   // hide a built-in
+  else delete gazUser[name]
+  gazRebuild()
+  gazCloseForm()
+  cartoDraw()
+  const {error} = await saveUserGazetteer()
+  showToast(error ? 'Could not save' : 'Place removed from the chart')
+}
+
+Object.assign(window, {gazParentLookup, gazCloseForm, cartoEditToggled})
 
 Object.assign(window, {openCarto, closeCarto, closeCartoBg, cartoDraw, cartoZoom,
                        cartoReset, cartoFindGo, cartoCentreOn})
@@ -6582,6 +6806,30 @@ Object.assign(window, {cartoLookup, cartoPick, cartoKeydown, renderCartoTab})
 // the whole archive, not one per book, because the kind is a property of
 // the place.
 const PLACE_KINDS_KEY = '__place_kinds__'
+const GAZETTEER_KEY   = '__gazetteer__'
+
+// Places you add or rename yourself. Stored exactly like the place-kind map
+// — one sentinel row of JSON — so this needed no migration either.
+async function loadUserGazetteer(){
+  try{
+    const {data} = await supabase.from('books_global')
+      .select('summary').eq('book_id', GAZETTEER_KEY).maybeSingle()
+    if(data && data.summary){
+      const p = JSON.parse(data.summary)
+      if(p && typeof p === 'object' && !Array.isArray(p)) gazUser = p
+    }
+  }catch(e){ gazUser = {} }
+  gazRebuild()
+}
+
+async function saveUserGazetteer(){
+  const existing = (await supabase.from('books_global')
+    .select('id').eq('book_id', GAZETTEER_KEY).maybeSingle()).data
+  const payload = {book_id: GAZETTEER_KEY, summary: JSON.stringify(gazUser),
+                   updated_at: new Date().toISOString()}
+  if(existing) payload.id = existing.id
+  return supabase.from('books_global').upsert(payload, {onConflict:'book_id'})
+}
 
 async function loadPlaceKinds(){
   try{
@@ -7796,7 +8044,7 @@ function splitFaction(bookId){
 //
 // EXTENDING THIS: add a line. Parent must already exist. Give coordinates
 // only to systems and to worlds with no system node.
-const GAZ = {
+const GAZ_BUILTIN = {
   // ── the five segmenta ────────────────────────────────────────────────
   'Segmentum Solar':    {k:'Segmentum', p:null, x:-300, y:30,   n:'Centred on Terra. Fortress world: Mars.'},
   'Segmentum Obscurus': {k:'Segmentum', p:null, x:-380, y:-300, n:'Galactic north. Fortress world: Cypra Mundi.'},
@@ -7915,13 +8163,24 @@ const GAZ = {
   'Eisenstein':       {k:'Ship', p:null, n:'Frigate of the Death Guard fleet; carried warning of the Heresy to Terra.'}
 }
 
-// Case-insensitive index, built once. Place names arrive from the Setting
-// field typed by hand, so "helsreach" has to find Helsreach.
-const GAZ_INDEX = (() => {
-  const m = {}
-  for(const n in GAZ) m[n.trim().toLowerCase()] = n
-  return m
-})()
+// The working gazetteer: the built-in table above with your own additions
+// and edits laid over it. Everything else reads GAZ and neither knows nor
+// cares which entries came from where.
+let GAZ = {}
+let gazUser = {}          // yours only — this is what gets persisted
+let GAZ_INDEX = {}
+
+function gazRebuild(){
+  GAZ = Object.assign({}, GAZ_BUILTIN)
+  for(const n in gazUser){
+    const e = gazUser[n]
+    if(e && e.del) delete GAZ[n]       // a built-in you have hidden
+    else if(e) GAZ[n] = e
+  }
+  GAZ_INDEX = {}
+  for(const n in GAZ) GAZ_INDEX[n.trim().toLowerCase()] = n
+}
+gazRebuild()
 function gazFind(name){ return GAZ_INDEX[String(name||'').trim().toLowerCase()] || null }
 
 // Walk parents to the root. Returns broadest-first, matching how a lineage
@@ -9559,6 +9818,11 @@ Object.assign(window, {exportFullData, openImportPicker, handleImportFile, close
         <label class="carto-lyr"><input type="checkbox" id="lyrChapters" onchange="cartoDraw()"> Chapter homeworlds</label>
         <label class="carto-lyr"><input type="checkbox" id="lyrPlaces" onchange="cartoDraw()"> All places</label>
         <label class="carto-lyr"><input type="checkbox" id="lyrTomes" checked onchange="cartoDraw()"> Tomes</label>
+        <h4>Chart</h4>
+        <label class="carto-lyr"><input type="checkbox" id="lyrEdit" onchange="cartoEditToggled()"> Name places</label>
+        <div class="carto-note" id="cartoEditNote" style="display:none;margin-top:.3rem">
+          Click empty space to name a world there. Click a place to rename it.
+        </div>
         <h4>Find a place</h4>
         <input class="inscribe-input carto-find" id="cartoFind" autocomplete="off"
                placeholder="Helsreach, Cadia&hellip;" oninput="cartoFindGo()"/>
