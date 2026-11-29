@@ -5126,6 +5126,35 @@ const SEGMENTA = [
   {n:'Segmentum Tempestus', a0:55,  a1:135, c:'#2f4d8a'},
   {n:'Ultima Segmentum',    a0:295, a1:415, c:'#6a6a72'}   // wraps through 0
 ]
+// ── THE PRINTED CHART ───────────────────────────────────────────────────
+// A licensed galaxy chart, dropped in behind everything as a single <image>.
+// Placing it is one transform and nothing else in this file moves: the image
+// is positioned and sized so ITS Terra lands on OUR Terra, rather than
+// rewriting every coordinate in the gazetteer into image space.
+//
+// Terra sits at (1172, 1666) in the 4000x3383 crop — read off the chart,
+// where the polar grid converges and the label says so. The scale is a
+// compromise: a two-anchor fit against Calth wanted 2.11 px/unit across and
+// 3.71 down, which only proves the coordinates in this file were invented
+// rather than surveyed. 2.24 splits the difference and keeps the whole
+// chart inside the view. Positions are approximate by construction; the
+// place editor is how they get corrected, and the chart labels every world
+// so correcting one is a click.
+const CARTO_CHART = {
+  w: 4000, h: 3383,          // the processed image, legend trimmed off
+  tx: 1172.1, ty: 1665.7,    // Terra, in image pixels
+  s: 2.239                   // image pixels per map unit
+}
+function chartBox(){
+  const c = CARTO_CHART
+  return {x: CARTO.terra.x - c.tx / c.s, y: CARTO.terra.y - c.ty / c.s,
+          w: c.w / c.s,      h: c.h / c.s}
+}
+function cartoBackdrop(){
+  const e = document.getElementById('cartoBackdrop')
+  return e ? e.value : 'chart-galaxy'
+}
+
 let cartoView = {x:-1100, y:-860, w:2200, h:1720}
 let cartoDrag = null
 
@@ -5478,6 +5507,17 @@ function kindMark(kind, x, y){
   return '<path transform="translate(' + x + ',' + y + ') scale(.78)" d="' + p + '"/>'
 }
 
+function cartoBackdropChanged(){
+  const drawn = cartoBackdrop() === 'drawn'
+  ;['lyrGalaxyRow','lyrSegmentaRow','lyrRiftRow','lyrGridRow'].forEach(id => {
+    const el = document.getElementById(id)
+    if(el){ el.style.opacity = drawn ? '1' : '.35'; el.style.pointerEvents = drawn ? '' : 'none' }
+  })
+  const note = document.getElementById('cartoDrawnNote')
+  if(note) note.style.display = drawn ? 'none' : 'block'
+  cartoDraw()
+}
+
 function cartoEditToggled(){
   const on = cartoEditOn()
   const note = document.getElementById('cartoEditNote')
@@ -5496,11 +5536,21 @@ function cartoDraw(){
   const svg = document.getElementById('cartoSvg')
   if(!svg) return
   const on = id => { const e = document.getElementById(id); return e && e.checked }
+  const bd = cartoBackdrop()
   let out = cartoDefs() + cartoPaper()
-  if(on('lyrGalaxy'))   out += cartoGalaxy()
-  if(on('lyrSegmenta')) out += cartoSegmenta()
-  if(on('lyrRift'))     out += cartoRift()
-  if(on('lyrGrid'))     out += cartoGrid()
+  if(bd === 'drawn'){
+    if(on('lyrGalaxy'))   out += cartoGalaxy()
+    if(on('lyrSegmenta')) out += cartoSegmenta()
+    if(on('lyrRift'))     out += cartoRift()
+    if(on('lyrGrid'))     out += cartoGrid()
+  } else {
+    // The chart already carries the galaxy, the segmenta, the grid and the
+    // Rift, so drawing ours on top would only fight it.
+    const b = chartBox()
+    out += '<image href="maps/' + esc(bd) + '.jpg" x="' + b.x.toFixed(1) + '" y="'
+         + b.y.toFixed(1) + '" width="' + b.w.toFixed(1) + '" height="' + b.h.toFixed(1)
+         + '" preserveAspectRatio="none"/>'
+  }
 
   if(on('lyrPlaces')){
     out += '<g id="lPlaces">'
@@ -5533,8 +5583,9 @@ function cartoDraw(){
     out += '</g>'
   }
 
-  // Terra always gets a mark: it is the origin of the whole scheme
-  out += '<g><rect x="' + (CARTO.terra.x - 76) + '" y="' + (CARTO.terra.y - 19)
+  // Terra gets a mark only on the drawn map. The chart labels its own, and
+  // ours sat on top of it.
+  if(bd === 'drawn') out += '<g><rect x="' + (CARTO.terra.x - 76) + '" y="' + (CARTO.terra.y - 19)
        + '" width="152" height="30" fill="#8c1f1f" rx="2" stroke="#e8c96a" stroke-width="1.5"/>'
        + '<text x="' + CARTO.terra.x + '" y="' + (CARTO.terra.y + 3) + '" text-anchor="middle"'
        + ' fill="#f8eed8" font-family="Cinzel,serif" font-size="20" letter-spacing="1">Terra &amp; Mars</text></g>'
@@ -5683,7 +5734,7 @@ function openCarto(){
   document.getElementById('cartoModal').style.display = 'flex'
   document.body.style.overflow = 'hidden'
   cartoReset()
-  cartoDraw()
+  cartoBackdropChanged()      // also draws
   cartoOpen = true
 }
 function closeCarto(){
@@ -5935,7 +5986,7 @@ async function gazDeleteForm(){
   showToast(error ? 'Could not save' : 'Place removed from the chart')
 }
 
-Object.assign(window, {gazParentLookup, gazCloseForm, cartoEditToggled})
+Object.assign(window, {gazParentLookup, gazCloseForm, cartoEditToggled, cartoBackdropChanged})
 
 Object.assign(window, {openCarto, closeCarto, closeCartoBg, cartoDraw, cartoZoom,
                        cartoReset, cartoFindGo, cartoCentreOn})
@@ -9874,11 +9925,21 @@ Object.assign(window, {exportFullData, openImportPicker, handleImportFile, close
         </div>
       </div>
       <div class="carto-side">
+        <h4>Backdrop</h4>
+        <select class="inscribe-select" id="cartoBackdrop" onchange="cartoBackdropChanged()"
+                style="width:100%;margin-bottom:.3rem">
+          <option value="chart-galaxy">Chart with galaxy</option>
+          <option value="chart-rift">Chart with rift</option>
+          <option value="chart">Chart only</option>
+          <option value="drawn">Drawn (no image)</option>
+        </select>
+        <div class="carto-note" id="cartoDrawnNote">The chart carries its own galaxy,
+          segmenta, grid and Rift, so the drawn layers below are off while it shows.</div>
         <h4>Layers</h4>
-        <label class="carto-lyr"><input type="checkbox" id="lyrGalaxy" checked onchange="cartoDraw()"> Galaxy</label>
-        <label class="carto-lyr"><input type="checkbox" id="lyrSegmenta" checked onchange="cartoDraw()"> Segmenta</label>
-        <label class="carto-lyr"><input type="checkbox" id="lyrRift" checked onchange="cartoDraw()"> Great Rift</label>
-        <label class="carto-lyr"><input type="checkbox" id="lyrGrid" checked onchange="cartoDraw()"> Grid</label>
+        <label class="carto-lyr" id="lyrGalaxyRow"><input type="checkbox" id="lyrGalaxy" checked onchange="cartoDraw()"> Galaxy</label>
+        <label class="carto-lyr" id="lyrSegmentaRow"><input type="checkbox" id="lyrSegmenta" checked onchange="cartoDraw()"> Segmenta</label>
+        <label class="carto-lyr" id="lyrRiftRow"><input type="checkbox" id="lyrRift" checked onchange="cartoDraw()"> Great Rift</label>
+        <label class="carto-lyr" id="lyrGridRow"><input type="checkbox" id="lyrGrid" checked onchange="cartoDraw()"> Grid</label>
         <label class="carto-lyr"><input type="checkbox" id="lyrChapters" onchange="cartoDraw()"> Chapter homeworlds</label>
         <label class="carto-lyr"><input type="checkbox" id="lyrPlaces" onchange="cartoDraw()"> All places</label>
         <label class="carto-lyr"><input type="checkbox" id="lyrTomes" checked onchange="cartoDraw()"> Tomes</label>
