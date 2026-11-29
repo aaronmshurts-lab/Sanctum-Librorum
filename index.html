@@ -1085,6 +1085,32 @@
     .tag-ac-empty{padding:.6rem .75rem;color:var(--text-muted);font-style:italic;font-size:.85rem}
     /* Lineage: the same pill chrome as Also Features, but ORDERED — the chevrons
        say the sequence is the data, which is the whole point of Option 2. */
+    /* ── PLACES: path + kind badge ───────────────────────────────── */
+    /* One colour per GROUP, not per kind. Five families reading by scale —
+       void, worlds, on-world, vessels, elsewhere — so the hue answers "how
+       big is this" at a glance and the word answers "what is it". Sixteen
+       separate hues would just be noise. */
+    .pl-path{display:block;line-height:1.5}
+    .pl-path + .pl-path{margin-top:.2rem}
+    .pl-anc{color:#6f9cb0}
+    .pl-leaf{color:#90dcf0}
+    .pl-sep{color:#4e6b78;margin:0 .35rem;font-size:.85em}
+    .pl-kind{display:inline-block;margin-left:.45rem;padding:.05rem .4rem;
+      border-radius:2px;border:1px solid;font-family:'Cinzel',serif;
+      font-size:.56rem;letter-spacing:.1em;text-transform:uppercase;
+      vertical-align:.08em;white-space:nowrap}
+    .pk-void   {color:#8fb4e8;border-color:rgba(143,180,232,.4);background:rgba(143,180,232,.1)}
+    .pk-world  {color:#86d6a4;border-color:rgba(134,214,164,.4);background:rgba(134,214,164,.1)}
+    .pk-ground {color:#e3b86c;border-color:rgba(227,184,108,.4);background:rgba(227,184,108,.1)}
+    .pk-vessel {color:#c0a6e8;border-color:rgba(192,166,232,.42);background:rgba(192,166,232,.1)}
+    .pk-other  {color:#e8939f;border-color:rgba(232,147,159,.4);background:rgba(232,147,159,.1)}
+    /* the per-place kind pickers, shown only in edit mode */
+    .pk-rows{display:flex;flex-direction:column;gap:.3rem;margin-top:.45rem}
+    .pk-row{display:flex;align-items:center;gap:.5rem}
+    .pk-row .pk-name{flex:1;min-width:0;overflow-wrap:anywhere;font-size:.82rem;color:#cdc9c5}
+    .pk-row select{flex-shrink:0;width:140px}
+    .pk-note{font-size:.68rem;color:var(--text-muted);font-style:italic;margin-top:.25rem}
+
     .lineage-wrap{border:1px solid #3a3650;border-radius:var(--radius);background:var(--bg);
       padding:.4rem .5rem;display:flex;flex-wrap:wrap;align-items:center;gap:.25rem;
       min-height:48px;cursor:text;transition:border-color .2s}
@@ -1521,6 +1547,7 @@ window.SC = function(n,f,el){
 //  CATALOGUE  (453 entries)
 // ════════════════════════════════════════════════════════════
 let customSubjects = []  // admin-added subjects not in BOOKS
+let placeKinds = {}      // lowercased place name -> kind, shared by every book
 
 const BOOKS = [
   {id:'hh-01',title:'Horus Rising',subject:'Horus Heresy',type:'Novel',author:'Dan Abnett',year:2006},
@@ -3207,7 +3234,8 @@ async function showApp(user){
     loadGlobalBooks().catch(e  => console.error('loadGlobalBooks failed:', e)),
     loadUserBooks().catch(e    => console.error('loadUserBooks failed:', e)),
     loadHiddenBooks().catch(e  => console.error('loadHiddenBooks failed:', e)),
-    loadCustomSubjects().catch(e => console.error('loadCustomSubjects failed:', e))
+    loadCustomSubjects().catch(e => console.error('loadCustomSubjects failed:', e)),
+    loadPlaceKinds().catch(e => console.error('loadPlaceKinds failed:', e))
   ])
   // Custom tomes load AFTER globalBooks so their merge doesn't get clobbered
   await loadCustomTomes().catch(e => console.error('loadCustomTomes failed:', e))
@@ -3424,10 +3452,7 @@ function openModal(bookId){
   const setEdit = document.getElementById('mSettingEdit')
   const ageView = document.getElementById('mAge')
   const ageEdit = document.getElementById('mAgeEdit')
-  if(setView){
-    const all = allSettingsFor(bookId)
-    setView.textContent = all.length ? all.join('  \u00b7  ') : '\u2014'
-  }
+  if(setView) setView.innerHTML = settingDisplayHtml(bookId)
   if(setEdit) setEdit.value = gbSA.setting || ''
   if(ageView) ageView.textContent = gbSA.age || '\u2014'
   if(ageEdit) ageEdit.value = gbSA.age || ''
@@ -3566,6 +3591,8 @@ function toggleEditMode(){
 function applyEditMode(on){
   modalEditMode=on
   renderCoverGallery()
+  pendingPlaceKinds = {}
+  if(on) renderPlaceKinds()
   // Update save button label based on role
   const saveBtn = document.getElementById('modalSaveBtn')
   if(saveBtn) saveBtn.textContent = isAdmin() ? 'Save Changes' : 'Submit for Review'
@@ -3703,6 +3730,9 @@ async function saveModalEdits(){
   const gb = globalBooks[modalBookId] || {}
   // The gallery owns the covers; books_global.cover_image just mirrors whichever
   // one is default, so the grid never has to read the gallery table.
+  // Place kinds are shared across the archive, so a failure here loses work
+  // that is not this book's — say so rather than letting it pass silently.
+  if(!(await commitPlaceKinds())) showToast('Place kinds could not be saved')
   const galDefault = await saveCoverGallery(modalBookId)
   const coverChanged = pendingCover !== null || galDefault !== null
   const coverToSave = galDefault !== null ? galDefault
@@ -3833,10 +3863,7 @@ async function saveModalEdits(){
     mBookNoDisp.textContent = dispNo
   }
   const setDisp = document.getElementById('mSetting')
-  if(setDisp){
-    const all = allSettingsFor(modalBookId)
-    setDisp.textContent = all.length ? all.join('  \u00b7  ') : '\u2014'
-  }
+  if(setDisp) setDisp.innerHTML = settingDisplayHtml(modalBookId)
   const ageDisp = document.getElementById('mAge')
   if(ageDisp) ageDisp.textContent = gData.age || '\u2014'
   const mTlDisp = document.getElementById('mTimeline')
@@ -5654,6 +5681,96 @@ async function saveCustomSubjects(){
   await supabase.from('books_global').upsert(payload, {onConflict:'book_id'})
 }
 
+// Every distinct place named by this book, ancestors included, in the order
+// they are first mentioned. This is what gets a kind picker.
+function placesNamedBy(bookId){
+  const out = []
+  settingPathsFor(bookId).forEach(p => splitPlace(p).forEach(t => {
+    if(t && !out.some(x => placeKey(x) === placeKey(t))) out.push(t)
+  }))
+  return out
+}
+
+// Pending kind edits, applied to the shared map only on Save.
+let pendingPlaceKinds = {}
+
+function renderPlaceKinds(){
+  const bookId = modalBookId
+  const wrap = document.getElementById('placeKindWrap')
+  const rows = document.getElementById('placeKindRows')
+  if(!wrap || !rows) return
+  // Read the live inputs, not the saved record: the pickers should follow
+  // what you are typing into the path, before any of it is saved.
+  const typed = []
+  const primary = (document.getElementById('mSettingEdit') || {}).value || ''
+  ;[primary, ...settingList].forEach(p => splitPlace(p).forEach(t => {
+    if(t && !typed.some(x => placeKey(x) === placeKey(t))) typed.push(t)
+  }))
+  const places = typed.length ? typed : placesNamedBy(bookId)
+  if(!places.length){ rows.innerHTML = '<div class="pk-note">Name a setting above first.</div>'; return }
+  const opts = k => '<option value=""' + (k ? '' : ' selected') + '>— not set —</option>'
+    + Object.keys(PLACE_KIND_GROUPS).map(g =>
+        '<optgroup label="' + esc(PLACE_KIND_GROUPS[g].label) + '">'
+        + PLACE_KIND_GROUPS[g].kinds.map(x =>
+            '<option value="' + esc(x) + '"' + (x === k ? ' selected' : '') + '>' + esc(x) + '</option>').join('')
+        + '</optgroup>').join('')
+  rows.innerHTML = places.map(p => {
+    const key = placeKey(p)
+    const cur = (key in pendingPlaceKinds) ? pendingPlaceKinds[key] : kindOf(p)
+    return '<div class="pk-row"><span class="pk-name">' + esc(p) + '</span>'
+      + '<select class="inscribe-select" onchange="setPlaceKind(' + JSON.stringify(key) + ',this.value)">'
+      + opts(cur) + '</select></div>'
+  }).join('')
+}
+
+function setPlaceKind(key, kind){ pendingPlaceKinds[key] = kind }
+
+// Merge the pending edits into the shared map and persist. Returns false
+// only if the write failed, so the caller can report it.
+async function commitPlaceKinds(){
+  const keys = Object.keys(pendingPlaceKinds)
+  if(!keys.length) return true
+  let changed = false
+  keys.forEach(k => {
+    const v = pendingPlaceKinds[k]
+    if(v){ if(placeKinds[k] !== v){ placeKinds[k] = v; changed = true } }
+    else if(k in placeKinds){ delete placeKinds[k]; changed = true }
+  })
+  pendingPlaceKinds = {}
+  if(!changed) return true
+  const {error} = await savePlaceKinds()
+  return !error
+}
+
+Object.assign(window, {setPlaceKind, renderPlaceKinds})
+
+// ── Place kinds ─────────────────────────────────────────────────────────
+// Same trick as custom subjects above: one sentinel row in books_global
+// holding JSON, so this needed no migration and no new table. One row for
+// the whole archive, not one per book, because the kind is a property of
+// the place.
+const PLACE_KINDS_KEY = '__place_kinds__'
+
+async function loadPlaceKinds(){
+  try{
+    const {data} = await supabase.from('books_global')
+      .select('summary').eq('book_id', PLACE_KINDS_KEY).maybeSingle()
+    if(data && data.summary){
+      const p = JSON.parse(data.summary)
+      if(p && typeof p === 'object' && !Array.isArray(p)) placeKinds = p
+    }
+  }catch(e){ placeKinds = {} }   // row not there yet — start empty
+}
+
+async function savePlaceKinds(){
+  const existing = (await supabase.from('books_global')
+    .select('id').eq('book_id', PLACE_KINDS_KEY).maybeSingle()).data
+  const payload = {book_id: PLACE_KINDS_KEY, summary: JSON.stringify(placeKinds),
+                   updated_at: new Date().toISOString()}
+  if(existing) payload.id = existing.id
+  return supabase.from('books_global').upsert(payload, {onConflict:'book_id'})
+}
+
 function getAllSubjects(){
   const fromBooks = [...new Set(BOOKS.map(b=>b.subject))]
   return [...new Set([...fromBooks, ...customSubjects])].sort()
@@ -6821,6 +6938,45 @@ function splitFaction(bookId){
   }
 }
 
+// ════════════════════════════════════════════════════════════════════════
+//  PLACES — a setting is a path, and each place in it has a kind
+// ════════════════════════════════════════════════════════════════════════
+// Closed list on purpose. Free text fragments on typos the way the faction
+// vocabulary did, and a badge filter is only worth having if "Ship" is
+// always spelled one way. Colour is the GROUP, not the kind: five families
+// by scale, so you read the colour for "how big is this" and the word for
+// "what is it". Sixteen distinct hues would be noise.
+const PLACE_KIND_GROUPS = {
+  void:    {label:'Void',      kinds:['Segmentum','Sector','Star System']},
+  world:   {label:'Worlds',    kinds:['World','Moon','Craftworld']},
+  ground:  {label:'On world',  kinds:['Region','City','Hive City','Fortress']},
+  vessel:  {label:'Vessels',   kinds:['Ship','Fleet','Space Station','Space Hulk']},
+  other:   {label:'Elsewhere', kinds:['The Warp','Webway']}
+}
+// kind -> group, flattened once
+const PLACE_KIND_GROUP = (() => {
+  const m = {}
+  for(const g in PLACE_KIND_GROUPS) PLACE_KIND_GROUPS[g].kinds.forEach(k => { m[k] = g })
+  return m
+})()
+const PLACE_KINDS = Object.keys(PLACE_KIND_GROUP)
+
+// A setting is a colon-delimited path, broadest container first, exactly
+// like a faction lineage: "Armageddon: Helsreach". No schema change was
+// needed — setting and setting_list already hold strings, so every value
+// already in the archive is simply a one-tier path and renders unchanged.
+function splitPlace(raw){
+  const str = String(raw || '').trim()
+  return str ? str.split(':').map(t => t.trim()).filter(Boolean) : []
+}
+
+// The kind belongs to the PLACE, not to the book: Helsreach is a hive city
+// in every book that visits it, so it is typed once and every other book
+// picks the badge up for free. Keyed case-insensitively so "helsreach" and
+// "Helsreach" are not two places.
+function placeKey(name){ return String(name || '').trim().toLowerCase() }
+function kindOf(name){ return placeKinds[placeKey(name)] || '' }
+
 // Gold display line: "Parent: Sub-Faction"
 function factionHierarchy(bookId){
   return splitFaction(bookId).tiers.join(': ')
@@ -6973,6 +7129,8 @@ function loadSettingList(bookId){
 }
 
 function renderSettingTags(){
+  // a new "also set in" place needs its own picker straight away
+  if(modalEditMode) setTimeout(renderPlaceKinds, 0)
   const wrap = document.getElementById('settingTagWrap')
   const input = document.getElementById('settingTagInput')
   if(!wrap || !input) return
@@ -7014,12 +7172,48 @@ function loadTopicList(){
   if(dl) dl.innerHTML = allTopics().map(t => '<option value="' + esc(t) + '"></option>').join('')
 }
 
-function allSettingsFor(bookId){
+// Read-only markup for the Setting field: each path broadest-first with
+// chevrons, and a coloured kind badge on the leaf — the badge says what
+// sort of place it is, the path says where. A place with no kind recorded
+// yet simply has no badge; nothing has to be backfilled first.
+function settingDisplayHtml(bookId){
+  const paths = settingPathsFor(bookId)
+  if(!paths.length) return '—'
+  return paths.map(path => {
+    const tiers = splitPlace(path)
+    if(!tiers.length) return ''
+    const leaf = tiers[tiers.length - 1]
+    const k = kindOf(leaf)
+    const crumbs = tiers.map((t, i) =>
+        (i ? '<span class="pl-sep">›</span>' : '')
+        + '<span class="' + (i === tiers.length - 1 ? 'pl-leaf' : 'pl-anc') + '">' + esc(t) + '</span>'
+      ).join('')
+    const badge = k
+      ? '<span class="pl-kind pk-' + PLACE_KIND_GROUP[k] + '">' + esc(k) + '</span>'
+      : ''
+    return '<span class="pl-path">' + crumbs + badge + '</span>'
+  }).filter(Boolean).join('')
+}
+
+// The raw paths, one per place this story visits, primary first.
+function settingPathsFor(bookId){
   const gb = globalBooks[bookId] || {}
   const out = []
-  if(gb.setting) out.push(gb.setting)
+  if(gb.setting) out.push(String(gb.setting))
   try{ const p = JSON.parse(gb.setting_list || '[]')
-    if(Array.isArray(p)) p.forEach(s => { if(s && !out.includes(s)) out.push(String(s)) }) }catch(e){}
+    if(Array.isArray(p)) p.forEach(s => { if(s && !out.includes(String(s))) out.push(String(s)) }) }catch(e){}
+  return out
+}
+
+// Every PLACE, each tier of every path on its own. This is what the filter
+// and the search read, so selecting Necromunda now also turns up the books
+// filed under "Necromunda: Hive Primus". A one-tier path yields exactly the
+// single value it always did.
+function allSettingsFor(bookId){
+  const out = []
+  settingPathsFor(bookId).forEach(path => {
+    splitPlace(path).forEach(t => { if(t && !out.includes(t)) out.push(t) })
+  })
   return out
 }
 
@@ -7876,7 +8070,8 @@ Object.assign(window, {exportFullData, openImportPicker, handleImportFile, close
               <span class="mfield-label">Setting</span>
               <div class="mfield-val meta" id="mSetting" style="color:#90dcf0"></div>
               <input class="inscribe-input modal-edit-field" id="mSettingEdit" style="display:none"
-                placeholder="Primary — e.g. Armageddon: Hive Tartarus" list="settingSuggest"/>
+                placeholder="Broadest first — e.g. Armageddon: Helsreach"
+                oninput="renderPlaceKinds()" list="settingSuggest"/>
               <datalist id="settingSuggest"></datalist>
               <div class="modal-edit-field" id="settingEditWrap" style="display:none;margin-top:.3rem">
                 <div class="tag-input-wrap" id="settingTagWrap" onclick="document.getElementById('settingTagInput').focus()" style="min-height:34px">
@@ -7884,6 +8079,15 @@ Object.assign(window, {exportFullData, openImportPicker, handleImportFile, close
                     autocomplete="off" onkeydown="settingTagKeydown(event)" list="settingSuggest"/>
                 </div>
                 <div style="font-size:.7rem;color:var(--text-muted);font-style:italic;margin-top:.2rem">Further worlds or locations the story visits.</div>
+              </div>
+              <!-- One picker per distinct place named above, ancestors
+                   included. Writes to the shared place-kind map, not to this
+                   book, so a kind typed here shows on every book that names
+                   the same place. -->
+              <div class="modal-edit-field" id="placeKindWrap" style="display:none;margin-top:.5rem">
+                <span class="mfield-label">Place kinds</span>
+                <div class="pk-rows" id="placeKindRows"></div>
+                <div class="pk-note">Set once per place — every book that visits it shows the same badge.</div>
               </div>
             </div>
           <div class="mfield">
