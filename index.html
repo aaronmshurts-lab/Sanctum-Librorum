@@ -1108,7 +1108,7 @@
     /* ── DEPARTMENTO CARTOGRAPHICAE ──────────────────────────────── */
     .carto-panel{max-width:1280px;width:96vw;height:92vh;display:flex;flex-direction:column}
     .carto-body{flex:1;min-height:0;display:flex;gap:0}
-    .carto-stage{flex:1;min-width:0;position:relative;background:#05060d;overflow:hidden}
+    .carto-stage{flex:1;min-width:0;position:relative;background:#ded3bb;overflow:hidden}
     .carto-stage svg{display:block;width:100%;height:100%;cursor:grab}
     .carto-stage svg.dragging{cursor:grabbing}
     .carto-side{width:230px;flex-shrink:0;border-left:1px solid var(--border);
@@ -1149,10 +1149,24 @@
     .carto-pop li button:hover{color:var(--gold-bright);text-decoration:underline;
       text-underline-offset:2px}
     .carto-pop li small{color:var(--text-muted);font-size:.7rem}
-    /* pins */
+    /* Pins: a small gold dot with a pulsing halo. The ring used to be sized
+       by how many books sat there, which meant a busy place grew a hit area
+       that swallowed its neighbours. Count moved to the hover card. */
     .pin{cursor:pointer}
     .pin circle.hit{fill:transparent}
-    .pin:hover circle.dot{stroke:#fff}
+    .pin circle.dot{fill:#c8a200;stroke:#3a2a00;stroke-width:1.5}
+    .pin circle.halo{fill:#e8c96a;opacity:.5;transform-box:fill-box;transform-origin:center}
+    @media(prefers-reduced-motion:no-preference){
+      .pin circle.halo{animation:pinPulse 2.4s ease-out infinite}
+    }
+    @keyframes pinPulse{
+      0%  {transform:scale(1);   opacity:.55}
+      70% {transform:scale(3.1); opacity:0}
+      100%{transform:scale(3.1); opacity:0}
+    }
+    .pin:hover circle.dot{fill:#fff3c4;stroke:#7a1f1f}
+    /* chapter marks */
+    .chap{pointer-events:none}
 
     /* ── PLACES: path + kind badge ───────────────────────────────── */
     /* One colour per GROUP, not per kind. Five families reading by scale —
@@ -5091,51 +5105,161 @@ function mulberry32(a){ return () => {
   return ((t ^ t >>> 14) >>> 0) / 4294967296
 }}
 
-// ── the galaxy itself ───────────────────────────────────────────────────
-function cartoGalaxy(){
-  const rnd = mulberry32(40000)
-  let out = '<ellipse cx="0" cy="0" rx="' + CARTO.a + '" ry="' + CARTO.b
-          + '" fill="#0a0d1c" opacity=".85"/>'
-  // Four arms of a logarithmic spiral. r = A*exp(B*t) has to actually reach
-  // the rim: with t running to 3.4pi, B=0.30 and A=42 put the outermost
-  // point at ~1030, just past the semi-major axis. Get B wrong and every
-  // arm collapses into a blob at the core.
-  const ARMS = 4, PTS = 900, TMAX = Math.PI * 3.4
-  for(let arm = 0; arm < ARMS; arm++){
-    const off = arm * (Math.PI * 2 / ARMS)
-    for(let i = 0; i < PTS; i++){
-      const t = (i / PTS) * TMAX
-      const r = 42 * Math.exp(0.30 * t)
-      if(r > CARTO.a * 1.04) break
-      const th = t + off
-      // the arms fray outwards, so jitter grows with radius
-      const jit = 16 + (r / CARTO.a) * 70
-      const x = Math.cos(th) * r + (rnd() - 0.5) * jit * 2
-      const y = Math.sin(th) * r * (CARTO.b / CARTO.a) + (rnd() - 0.5) * jit * 1.5
-      if((x*x)/(CARTO.a*CARTO.a) + (y*y)/(CARTO.b*CARTO.b) > 1) continue
-      const sz = 1.1 + rnd() * 2.4
-      const o  = 0.16 + rnd() * 0.46
-      const tint = rnd()
-      const col = tint > 0.86 ? '#ffd9b0' : tint > 0.7 ? '#cfe0ff' : '#e8eaf2'
-      out += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + sz.toFixed(1)
-           + '" fill="' + col + '" opacity="' + o.toFixed(2) + '"/>'
-    }
-  }
-  // halo field + core
-  for(let i = 0; i < 420; i++){
-    const th = rnd() * Math.PI * 2, rr = Math.sqrt(rnd())
-    const x = Math.cos(th) * rr * CARTO.a, y = Math.sin(th) * rr * CARTO.b
-    out += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="'
-         + (0.8 + rnd() * 1.3).toFixed(1) + '" fill="#dfe4f0" opacity="'
-         + (0.08 + rnd() * 0.22).toFixed(2) + '"/>'
-  }
-  out += '<ellipse cx="0" cy="0" rx="250" ry="150" fill="#f4e2bd" opacity=".16"/>'
-       + '<ellipse cx="0" cy="0" rx="150" ry="92"  fill="#f8ecd2" opacity=".2"/>'
-       + '<ellipse cx="0" cy="0" rx="72"  ry="46"  fill="#fff6e4" opacity=".26"/>'
-  return '<g id="lGalaxy">' + out + '</g>'
+// ── CHAPTER HOMEWORLDS ──────────────────────────────────────────────────
+// Positions read off the Imperius Dominatus chart and transposed into this
+// map's coordinates, so they are approximate within a segmentum rather than
+// surveyed. Three Chapters here have no homeworld at all: the Black
+// Templars and the Imperial Fists are fleet-based, and the Dark Angels'
+// Rock is mobile. The chart shows those at several stations, so this does
+// too, which is why some names repeat.
+const CHAPTERS = [
+  ['Ultramarines',-300+940,220,'Macragge'], ['Blood Angels',350,120,'Baal'],
+  ['Space Wolves',-520,-200,'Fenris'],      ['Dark Angels',-455,-330,'The Rock'],
+  ['Salamanders',-60,430,'Nocturne'],       ['White Scars',-120,250,'Chogoris'],
+  ['Raven Guard',-230,500,'Deliverance'],   ['Iron Hands',-620,-170,'Medusa'],
+  ['Crimson Fists',-60,520,"Rynn's World"],
+  ['Black Templars',-770,-130,'Fleet-based'],
+  ['Black Templars',-905,190,'Fleet-based'],
+  ['Black Templars',-650,440,'Fleet-based'],
+  ['Imperial Fists',-185,-120,'Fleet-based'],
+  ['Imperial Fists',-245,385,'Fleet-based'],
+  ['Howling Griffons',560,430,'Mancora'],   ['Marines Exemplar',245,620,'Necris'],
+  ['Fire Lords',330,560,'Mundus Pyra'],     ['Storm Falcons',430,495,'Talon'],
+  ['Dark Hunters',-175,400,'Phobian'],      ['Sky Sentinels',-120,355,'Pranagar'],
+  ['Red Talons',-800,300,'Raikan'],         ['Death Strike',300,480,'Nihilas'],
+  ['Knights of Gryphonne',-335,620,'Gryphonne'],
+  ['Red Wolves',-700,240,'Bloodfall'],      ['Storm Wings',-760,150,'Eyrie'],
+  ['White Templars',-690,90,'Sanctum'],     ['White Consuls',-660,20,'Sabatine'],
+  ["Emperor's Hands",-700,180,'Paragon'],   ['Subjugators',-320,140,'Xenax'],
+  ['Skull Bearers',-380,30,'Keletros'],     ['Brazen Claws',-280,-240,'Ongigga'],
+  ['Angels of Fury',-520,-120,'Banish'],    ['Relictors',-560,-230,'Neutra'],
+  ['Dark Sons',-700,-230,'Darkhold'],       ['Exorcists',-612,-82,'Banish'],
+  ['Iron Knights',-480,-560,'Brycantia'],   ['Silence Night Watch',-300,-560,'Silence'],
+  ['Legion of Night',-130,-540,'Outrenacht'],
+  ['Blood Swords',-520,-430,'Jaggafall'],   ['Star Dragons',-640,-390,'Draconith'],
+  ['Doom Legion',620,-390,'Elusia Prime'],  ['Crimson Castellans',560,-330,'Vorl Secundus'],
+  ['Death Spectres',820,-440,'Occludus'],   ['Iron Crusaders',330,-370,''],
+  ['Novamarines',250,-300,'Honourum'],      ['Silver Skulls',60,-330,'Varsavia'],
+  ['Crimson Paladins',130,-250,'Fortress'], ['Hawk Lords',-30,-170,'Preyspire'],
+  ['Invaders',25,-128,''],                  ["Emperor's Swords",330,-110,'Bellicas'],
+  ['Aurora Chapter',480,-70,'Firestorm'],   ['Sons of Orar',560,-20,'Armato'],
+  ['Sable Swords',640,30,'Obsidia'],        ['Tigers Argent',520,90,'Icefang'],
+  ['Praetors of Orpheus',615,145,'Orpheus Prime'],
+  ['Knights of the Raven',820,-110,'Coralax'],
+  ['Dragon Lords',700,-60,"Erwynn's World"],['Honoured Sons',800,-200,'Jonol'],
+  ['Genesis Chapter',700,230,'Newfound'],   ['Iron Lords',830,180,'Sternac'],
+  ['Omega Marines',830,330,''],             ['The Nameless',640,620,'Repentance'],
+  ['Celestial Guard',-60,330,'Erenon'],     ['White Panthers',-230,290,'Felis'],
+  ['Red Legion',40,370,'Oxatan']
+]
+
+// ── warp phenomena ──────────────────────────────────────────────────────
+// The Rift is not a line. It is a scar with pockets strewn either side of
+// it, and other rifts predate it entirely — the Eye and the Maelstrom were
+// there long before Cadia fell.
+const RIFT_PATH = 'M -500,-330 C -250,-250 -40,-140 220,30 C 430,170 640,300 900,400'
+const WARP_POCKETS = [
+  ['The Eye of Terror',  -455, -300, 125, 1],
+  ['The Maelstrom',       180,   95,  85, 1],
+  ['Storm of the Emperor’s Wrath', -60, -470, 70, 0],
+  ['Ghoul Stars',         700, -470,  95, 0],
+  ['Malfactus',           545, -600,  60, 0],
+  ['Somnium Stars',       795, -235,  62, 0],
+  ['Siren’s Storm',  -115,  470,  70, 0],
+  ['Hadex Anomaly',       800,  330,  60, 0],
+  ['The Scourge Stars',   710,  400,  72, 0],
+  ['', -330, -268, 58, 0], ['', -170, -175, 50, 0], ['', 60, -45, 62, 0],
+  ['',  350,  130, 66, 0], ['',  560,  250, 58, 0], ['', 770, 365, 54, 0]
+]
+
+// ── the chart surface ───────────────────────────────────────────────────
+// Everything that makes this read as a printed chart rather than a screen:
+// a displacement filter for organic nebula edges, a grain filter for the
+// paper, and a soft blur for the dust lanes.
+function cartoDefs(){
+  return '<defs>'
+    + '<clipPath id="galClip"><ellipse cx="0" cy="0" rx="' + CARTO.a + '" ry="' + CARTO.b + '"/></clipPath>'
+    // organic edges: turbulence pushed through a displacement map turns a
+    // plain circle into a nebula. Without it every warp pocket is a disc.
+    + '<filter id="fCloud" x="-60%" y="-60%" width="220%" height="220%">'
+    +   '<feTurbulence type="fractalNoise" baseFrequency="0.009 0.013" numOctaves="4" seed="11" result="n"/>'
+    +   '<feDisplacementMap in="SourceGraphic" in2="n" scale="70" xChannelSelector="R" yChannelSelector="G"/>'
+    +   '<feGaussianBlur stdDeviation="4"/>'
+    + '</filter>'
+    + '<filter id="fDust" x="-40%" y="-40%" width="180%" height="180%">'
+    +   '<feTurbulence type="fractalNoise" baseFrequency="0.008 0.011" numOctaves="5" seed="29" result="n"/>'
+    +   '<feDisplacementMap in="SourceGraphic" in2="n" scale="80" xChannelSelector="R" yChannelSelector="G"/>'
+    +   '<feGaussianBlur stdDeviation="5"/>'
+    + '</filter>'
+    // paper grain, laid over the whole chart at low opacity
+    + '<filter id="fGrain">'
+    +   '<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" seed="3"/>'
+    +   '<feColorMatrix type="saturate" values="0"/>'
+    + '</filter>'
+    // uneven staining, so the sheet is not a flat colour
+    + '<filter id="fStain" x="-20%" y="-20%" width="140%" height="140%">'
+    +   '<feTurbulence type="fractalNoise" baseFrequency="0.0013" numOctaves="5" seed="17"/>'
+    +   '<feColorMatrix type="saturate" values="0"/>'
+    +   '<feComponentTransfer><feFuncA type="table" tableValues="0 .5"/></feComponentTransfer>'
+    + '</filter>'
+    + '<radialGradient id="gVignette" cx="50%" cy="50%" r="62%">'
+    +   '<stop offset="55%" stop-color="#000" stop-opacity="0"/>'
+    +   '<stop offset="100%" stop-color="#3a2d1c" stop-opacity=".42"/>'
+    + '</radialGradient>'
+    + '</defs>'
 }
 
-// ── segmenta: wedges from Terra, clipped to the galaxy ──────────────────
+function cartoPaper(){
+  return '<g id="lPaper">'
+    + '<rect x="-1100" y="-860" width="2200" height="1720" fill="#ded3bb"/>'
+    + '<rect x="-1100" y="-860" width="2200" height="1720" filter="url(#fStain)"'
+    +   ' fill="#8a7a56" opacity=".3"/>'
+    + '<rect x="-1100" y="-860" width="2200" height="1720" filter="url(#fGrain)"'
+    +   ' opacity=".07" style="mix-blend-mode:multiply"/>'
+    + '</g>'
+}
+
+// ── the galaxy, as ink on paper ─────────────────────────────────────────
+function cartoGalaxy(){
+  const rnd = mulberry32(40000)
+  let dust = '', stars = ''
+  // Dust lanes first: big dark blobs along the arms, displaced into
+  // irregular shapes. These carry the galaxy's structure on a light sheet,
+  // where bright dots would be invisible.
+  const ARMS = 4, TMAX = Math.PI * 3.4
+  for(let arm = 0; arm < ARMS; arm++){
+    const off = arm * (Math.PI * 2 / ARMS)
+    for(let i = 0; i < 150; i++){
+      const t = 0.25 + (i / 150) * TMAX
+      const r = 42 * Math.exp(0.30 * t)
+      if(r > CARTO.a) break
+      const th = t + off + (rnd() - 0.5) * 0.11
+      const sp = (rnd() - 0.5) * (18 + r * 0.1)      // spread across the arm
+      const x = Math.cos(th) * (r + sp)
+      const y = Math.sin(th) * (r + sp) * (CARTO.b / CARTO.a)
+      const rad = 16 + (r / CARTO.a) * 34 + rnd() * 14
+      dust += '<ellipse cx="' + x.toFixed(0) + '" cy="' + y.toFixed(0) + '" rx="' + rad.toFixed(0)
+           +  '" ry="' + (rad * 0.7).toFixed(0) + '" fill="#17160f" opacity="'
+           +  (0.13 + rnd() * 0.2).toFixed(2) + '"/>'
+    }
+  }
+  // scattered field, as fine stipple
+  for(let i = 0; i < 1500; i++){
+    const th = rnd() * Math.PI * 2, rr = Math.pow(rnd(), 0.62)
+    const x = Math.cos(th) * rr * CARTO.a, y = Math.sin(th) * rr * CARTO.b
+    stars += '<circle cx="' + x.toFixed(0) + '" cy="' + y.toFixed(0) + '" r="'
+          + (0.9 + rnd() * 1.9).toFixed(1) + '" fill="#2a2823" opacity="'
+          + (0.1 + rnd() * 0.3).toFixed(2) + '"/>'
+  }
+  return '<g id="lGalaxy" clip-path="url(#galClip)">'
+    + '<ellipse cx="0" cy="0" rx="' + CARTO.a + '" ry="' + CARTO.b + '" fill="#cfc3a8" opacity=".5"/>'
+    + '<g filter="url(#fDust)">' + dust + '</g>'
+    + stars
+    + '<ellipse cx="0" cy="0" rx="210" ry="128" fill="#6b6354" opacity=".2"/>'
+    + '<ellipse cx="0" cy="0" rx="120" ry="74"  fill="#514a3e" opacity=".22"/>'
+    + '</g>'
+}
+
 function wedge(cx, cy, a0, a1, r){
   const p0 = [cx + Math.cos(a0 * Math.PI/180) * r, cy + Math.sin(a0 * Math.PI/180) * r]
   const p1 = [cx + Math.cos(a1 * Math.PI/180) * r, cy + Math.sin(a1 * Math.PI/180) * r]
@@ -5143,54 +5267,72 @@ function wedge(cx, cy, a0, a1, r){
   return 'M' + cx + ',' + cy + ' L' + p0[0].toFixed(1) + ',' + p0[1].toFixed(1)
        + ' A' + r + ',' + r + ' 0 ' + large + ' 1 ' + p1[0].toFixed(1) + ',' + p1[1].toFixed(1) + ' Z'
 }
+
+// ── segmenta ────────────────────────────────────────────────────────────
 function cartoSegmenta(){
   const t = CARTO.terra, R = 2600
-  // the clip path is emitted once by cartoDraw's <defs>; defining it again
-  // here gave two elements the same id
   let out = '<g clip-path="url(#galClip)">'
   SEGMENTA.forEach(s => {
     out += '<path d="' + wedge(t.x, t.y, s.a0, s.a1, R) + '" fill="' + s.c
-         + '" opacity=".3" stroke="' + s.c + '" stroke-opacity=".85" stroke-width="2"/>'
+         + '" opacity=".1" stroke="#9c2a2a" stroke-opacity=".5" stroke-width="2"'
+         + ' stroke-dasharray="14 9"/>'
   })
-  // Solar sits on top: a sphere around Terra, not a wedge
   out += '<circle cx="' + t.x + '" cy="' + t.y + '" r="' + CARTO.solarR
-       + '" fill="#8a7a3a" opacity=".32" stroke="#c8a84c" stroke-width="2"/>'
+       + '" fill="#9c7f3a" opacity=".1" stroke="#9c2a2a" stroke-opacity=".5"'
+       + ' stroke-width="2" stroke-dasharray="14 9"/>'
   out += '</g>'
-  // labels, placed in open space inside each wedge
   const L = [
-    ['Segmentum Obscurus', -340, -330], ['Segmentum Pacificus', -760, 160],
-    ['Segmentum Tempestus', -270, 470], ['Ultima Segmentum', 430, 90],
-    ['Segmentum Solar', -300, 140]
+    ['Segmentum Obscurus', -340, -350], ['Segmentum Pacificus', -800, 190],
+    ['Segmentum Tempestus', -270, 500], ['Ultima Segmentum', 470, 110],
+    ['Segmentum Solar', -300, 160]
   ]
   L.forEach(([n, x, y]) => {
-    out += '<text x="' + x + '" y="' + y + '" text-anchor="middle" fill="#e8c96a" opacity=".85"'
-         + ' font-family="Cinzel,serif" font-size="34" letter-spacing="2">' + esc(n) + '</text>'
+    out += '<text x="' + x + '" y="' + y + '" text-anchor="middle" fill="#1f1c16" opacity=".75"'
+         + ' font-family="Cinzel,serif" font-size="38" letter-spacing="3">' + esc(n) + '</text>'
   })
   return '<g id="lSeg">' + out + '</g>'
 }
 
-// ── the Great Rift ──────────────────────────────────────────────────────
-// Runs from the Eye of Terror clear across the galaxy, splitting Imperium
-// Sanctus (Terra's side) from Imperium Nihilus.
+// ── the Great Rift and the other warp wounds ────────────────────────────
 function cartoRift(){
-  const d = 'M -470,-340 C -250,-170 -40,-120 180,-200 C 420,-290 700,-250 980,-120'
+  let pockets = ''
+  WARP_POCKETS.forEach(([n, x, y, r]) => {
+    pockets += '<circle cx="' + x + '" cy="' + y + '" r="' + (r * 0.6).toFixed(0)
+            +  '" fill="#8e1b5e" opacity=".34"/>'
+            +  '<circle cx="' + x + '" cy="' + y + '" r="' + (r * 0.34).toFixed(0)
+            +  '" fill="#3d0b2c" opacity=".4"/>'
+  })
+  let labels = ''
+  WARP_POCKETS.forEach(([n, x, y, r]) => {
+    if(!n) return
+    labels += '<text x="' + x + '" y="' + (y - r * 0.6 - 12) + '" text-anchor="middle" fill="#7d1550"'
+           +  ' font-family="Cinzel,serif" font-size="21" letter-spacing="1">' + esc(n) + '</text>'
+  })
   return '<g id="lRift" clip-path="url(#galClip)">'
-    + '<path d="' + d + '" fill="none" stroke="#d14fa0" stroke-width="86" opacity=".16" stroke-linecap="round"/>'
-    + '<path d="' + d + '" fill="none" stroke="#e86ab8" stroke-width="42" opacity=".26" stroke-linecap="round"/>'
-    + '<path d="' + d + '" fill="none" stroke="#ffb3e4" stroke-width="12" opacity=".5"  stroke-linecap="round"/>'
-    + '<text x="560" y="-300" text-anchor="middle" fill="#ffb3e4" opacity=".8"'
-    + ' font-family="Cinzel,serif" font-size="30" letter-spacing="2">Cicatrix Maledictum</text>'
-    + '<text x="-620" y="420" fill="#cdc9c5" opacity=".55" font-family="Cinzel,serif" font-size="26">Imperium Sanctus</text>'
-    + '<text x="120" y="-470" fill="#cdc9c5" opacity=".55" font-family="Cinzel,serif" font-size="26">Imperium Nihilus</text>'
+    + '<g filter="url(#fCloud)">'
+    +   '<path d="' + RIFT_PATH + '" fill="none" stroke="#8e1b5e" stroke-width="54" opacity=".34" stroke-linecap="round"/>'
+    +   pockets
+    + '</g>'
+    + '<path d="' + RIFT_PATH + '" fill="none" stroke="#3d0b2c" stroke-width="15" opacity=".4"'
+    +   ' stroke-linecap="round" filter="url(#fCloud)"/>'
+    + '<path d="' + RIFT_PATH + '" fill="none" stroke="#c23a86" stroke-width="3" opacity=".5" stroke-linecap="round"/>'
+    + labels
+    + '<text x="330" y="-30" text-anchor="middle" fill="#7d1550" opacity=".9"'
+    +   ' font-family="Cinzel,serif" font-size="40" letter-spacing="4"'
+    +   ' transform="rotate(24 330 -30)">Cicatrix Maledictum</text>'
+    + '<text x="-560" y="470" fill="#1f1c16" opacity=".22" font-family="Cinzel,serif"'
+    +   ' font-size="74" letter-spacing="10">Imperium Sanctus</text>'
+    + '<text x="140" y="-560" fill="#1f1c16" opacity=".22" font-family="Cinzel,serif"'
+    +   ' font-size="74" letter-spacing="10">Imperium Nihilus</text>'
     + '</g>'
 }
 
-// ── polar grid centred on Terra, as the Imperium would draw it ──────────
+// ── the Astronomican's reach, drawn as rays from Terra ──────────────────
 function cartoGrid(){
   const t = CARTO.terra
-  let out = '<g id="lGrid" clip-path="url(#galClip)" stroke="#9fb4c8" stroke-opacity=".16" fill="none" stroke-width="1.5">'
+  let out = '<g id="lGrid" clip-path="url(#galClip)" stroke="#6b5f45" stroke-opacity=".3" fill="none" stroke-width="1.2">'
   for(let r = 200; r <= 2400; r += 200) out += '<circle cx="' + t.x + '" cy="' + t.y + '" r="' + r + '"/>'
-  for(let a = 0; a < 360; a += 15){
+  for(let a = 0; a < 360; a += 7.5){
     const rad = a * Math.PI / 180
     out += '<line x1="' + t.x + '" y1="' + t.y + '" x2="' + (t.x + Math.cos(rad)*2400).toFixed(0)
          + '" y2="' + (t.y + Math.sin(rad)*2400).toFixed(0) + '"/>'
@@ -5221,9 +5363,7 @@ function cartoDraw(){
   const svg = document.getElementById('cartoSvg')
   if(!svg) return
   const on = id => { const e = document.getElementById(id); return e && e.checked }
-  let out = '<defs><clipPath id="galClip"><ellipse cx="0" cy="0" rx="' + CARTO.a
-          + '" ry="' + CARTO.b + '"/></clipPath></defs>'
-  out += '<rect x="-1100" y="-860" width="2200" height="1720" fill="#05060d"/>'
+  let out = cartoDefs() + cartoPaper()
   if(on('lyrGalaxy'))   out += cartoGalaxy()
   if(on('lyrSegmenta')) out += cartoSegmenta()
   if(on('lyrRift'))     out += cartoRift()
@@ -5235,40 +5375,65 @@ function cartoDraw(){
     for(const n in GAZ){
       const g = GAZ[n]
       if(typeof g.x !== 'number' || g.k === 'Segmentum') continue
-      out += '<circle cx="' + g.x + '" cy="' + g.y + '" r="4" fill="#9fb4c8" opacity=".55"/>'
-           + '<text x="' + (g.x + 9) + '" y="' + (g.y + 5) + '" fill="#9fb4c8" opacity=".6"'
+      out += '<circle cx="' + g.x + '" cy="' + g.y + '" r="3.5" fill="#3a342a" opacity=".7"/>'
+           + '<text x="' + (g.x + 8) + '" y="' + (g.y + 5) + '" fill="#3a342a" opacity=".8"'
            + ' font-family="EB Garamond,serif" font-size="17">' + esc(n) + '</text>'
     }
     out += '</g>'
   }
 
+  // Space Marine homeworlds
+  if(on('lyrChapters')){
+    out += '<g id="lChapters">'
+    CHAPTERS.forEach(([name, x, y, home]) => {
+      out += '<g class="chap"><path class="skull" d="' + chapMark(x, y) + '" fill="#1f1c16" opacity=".82"/>'
+           + '<text x="' + x + '" y="' + (y + 25) + '" text-anchor="middle" fill="#1f1c16"'
+           + ' opacity=".88" font-family="Cinzel,serif" font-size="15" letter-spacing=".5">'
+           + esc(name) + '</text>'
+           + (home ? '<text x="' + x + '" y="' + (y + 41) + '" text-anchor="middle" fill="#6b4a1f"'
+               + ' opacity=".85" font-family="EB Garamond,serif" font-size="14" font-style="italic">'
+               + esc(home) + '</text>' : '')
+           + '</g>'
+    })
+    out += '</g>'
+  }
+
   // Terra always gets a mark: it is the origin of the whole scheme
-  out += '<g><circle cx="' + CARTO.terra.x + '" cy="' + CARTO.terra.y + '" r="7" fill="#e8c96a"/>'
-       + '<text x="' + (CARTO.terra.x + 13) + '" y="' + (CARTO.terra.y + 6) + '" fill="#e8c96a"'
-       + ' font-family="Cinzel,serif" font-size="21">Terra</text></g>'
+  out += '<g><rect x="' + (CARTO.terra.x - 76) + '" y="' + (CARTO.terra.y - 19)
+       + '" width="152" height="30" fill="#8c1f1f" opacity=".92" rx="2"/>'
+       + '<text x="' + CARTO.terra.x + '" y="' + (CARTO.terra.y + 3) + '" text-anchor="middle"'
+       + ' fill="#f2e6cc" font-family="Cinzel,serif" font-size="20" letter-spacing="1">Terra &amp; Mars</text></g>'
 
   if(on('lyrTomes')){
     const at = cartoBookPins()
     out += '<g id="lTomes">'
     for(const n in at){
-      const p = at[n], c = p.books.length
-      const r = Math.min(9 + Math.sqrt(c) * 5, 30)
+      const p = at[n]
+      // A small pulsing dot, not a sized ring. The count lives in the hover
+      // card; a ring that grew with it made the hit area swallow its
+      // neighbours, which is what made the map hard to use.
       out += '<g class="pin" data-place="' + esc(n) + '">'
-           + '<circle class="dot" cx="' + p.x + '" cy="' + p.y + '" r="' + r.toFixed(1) + '"'
-           + ' fill="rgba(232,201,106,.22)" stroke="#e8c96a" stroke-width="2.5"/>'
-           + '<text x="' + p.x + '" y="' + (p.y + 7) + '" text-anchor="middle" fill="#f4e2bd"'
-           + ' font-family="Cinzel,serif" font-size="' + (c > 9 ? 20 : 19) + '"'
-           + ' pointer-events="none">' + c + '</text>'
-           + '<circle class="hit" cx="' + p.x + '" cy="' + p.y + '" r="' + (r + 10).toFixed(1) + '"/>'
+           + '<circle class="halo" cx="' + p.x + '" cy="' + p.y + '" r="5"/>'
+           + '<circle class="dot"  cx="' + p.x + '" cy="' + p.y + '" r="5"/>'
+           + '<circle class="hit"  cx="' + p.x + '" cy="' + p.y + '" r="13"/>'
            + '</g>'
     }
     out += '</g>'
   }
+  // vignette and a plate border, last so they sit over everything
+  out += '<rect x="-1100" y="-860" width="2200" height="1720" fill="url(#gVignette)" pointer-events="none"/>'
   svg.innerHTML = out
   svg.setAttribute('viewBox', [cartoView.x, cartoView.y, cartoView.w, cartoView.h].join(' '))
   cartoLegendText()
 }
 
+// A small winged-skull-ish mark for a Chapter: a cross on a disc. Simple
+// shapes only — this is drawn at 15px and anything finer turns to mud.
+function chapMark(x, y){
+  return 'M ' + (x-9) + ',' + y + ' a 9,9 0 1,0 18,0 a 9,9 0 1,0 -18,0 Z'
+       + ' M ' + (x-16) + ',' + (y-3) + ' l 7,-4 l 0,8 Z'
+       + ' M ' + (x+16) + ',' + (y-3) + ' l -7,-4 l 0,8 Z'
+}
 function cartoLegendText(){
   const el = document.getElementById('cartoLegend')
   if(!el) return
@@ -5276,8 +5441,8 @@ function cartoLegendText(){
   const pins = Object.keys(at).length
   let tomes = 0
   for(const n in at) tomes += at[n].books.length
-  el.innerHTML = 'A gold ring is a place with tomes set there; the number is how many. '
-    + 'Hover one to list them. Drag to pan, scroll to zoom.<br><br>'
+  el.innerHTML = 'A pulsing gold dot is a place with tomes set there. Hover it to '
+    + 'list them and click a title to open it. Drag to pan, scroll to zoom.<br><br>'
     + '<b style="font-style:normal;color:var(--gold)">' + tomes + '</b> tome'
     + (tomes === 1 ? '' : 's') + ' located at <b style="font-style:normal;color:var(--gold)">'
     + pins + '</b> place' + (pins === 1 ? '' : 's') + '. '
@@ -9299,7 +9464,7 @@ Object.assign(window, {exportFullData, openImportPicker, handleImportFile, close
         <div style="flex:1;min-width:0">
           <div class="hier-eyebrow">Sanctum Librorum &middot; Departmento Cartographicae</div>
           <div class="hier-title">The Milky Way Galaxy</div>
-          <div class="hier-apex" id="cartoApex">Schematic. Segmenta radiate from Terra; world positions are approximate.</div>
+          <div class="hier-apex" id="cartoApex">Drawn as a chart of record. Segmenta radiate from Terra; warp phenomena and Chapter homeworlds are placed by segmentum, so positions within one are approximate.</div>
         </div>
         <button class="modal-close-btn mtxt" onclick="closeCarto()" title="Close" style="flex-shrink:0">Close</button>
       </div>
@@ -9320,6 +9485,7 @@ Object.assign(window, {exportFullData, openImportPicker, handleImportFile, close
         <label class="carto-lyr"><input type="checkbox" id="lyrSegmenta" checked onchange="cartoDraw()"> Segmenta</label>
         <label class="carto-lyr"><input type="checkbox" id="lyrRift" checked onchange="cartoDraw()"> Great Rift</label>
         <label class="carto-lyr"><input type="checkbox" id="lyrGrid" onchange="cartoDraw()"> Grid</label>
+        <label class="carto-lyr"><input type="checkbox" id="lyrChapters" onchange="cartoDraw()"> Chapter homeworlds</label>
         <label class="carto-lyr"><input type="checkbox" id="lyrPlaces" onchange="cartoDraw()"> All places</label>
         <label class="carto-lyr"><input type="checkbox" id="lyrTomes" checked onchange="cartoDraw()"> Tomes</label>
         <h4>Find a place</h4>
