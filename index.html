@@ -1085,6 +1085,75 @@
     .tag-ac-empty{padding:.6rem .75rem;color:var(--text-muted);font-style:italic;font-size:.85rem}
     /* Lineage: the same pill chrome as Also Features, but ORDERED — the chevrons
        say the sequence is the data, which is the whole point of Option 2. */
+    /* ── Cartography tab ─────────────────────────────────────────── */
+    .carto-field{position:relative;margin-bottom:.2rem}
+    .carto-field .inscribe-input{width:100%}
+    .carto-ac{position:absolute;left:0;right:0;top:100%;z-index:30;margin-top:2px;
+      background:var(--surface);border:1px solid var(--border-gold);border-radius:2px;
+      max-height:210px;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,.55)}
+    .carto-ac button{display:block;width:100%;text-align:left;background:none;border:none;
+      cursor:pointer;padding:.3rem .55rem;font-family:'EB Garamond',serif;font-size:.86rem;
+      color:#cdc9c5;line-height:1.3}
+    .carto-ac button:hover,.carto-ac button.sel{background:rgba(232,201,106,.12);
+      color:var(--gold-bright)}
+    .carto-ac button small{display:block;font-size:.66rem;color:#8fb4e8;margin-top:.1rem}
+    .carto-resolved{font-size:.74rem;color:#8fb4e8;line-height:1.5;margin-top:.25rem;
+      min-height:1em;overflow-wrap:anywhere}
+    .carto-preview{border:1px solid var(--border);border-radius:2px;padding:.55rem .7rem;
+      background:rgba(255,255,255,.015);min-height:2.2rem}
+    .carto-help{font-size:.72rem;color:var(--text-muted);font-style:italic;line-height:1.6;
+      margin-top:1rem;padding-top:.8rem;border-top:1px solid var(--border)}
+    #panelCarto .ow-sub{margin-top:1.1rem}
+
+    /* ── DEPARTMENTO CARTOGRAPHICAE ──────────────────────────────── */
+    .carto-panel{max-width:1280px;width:96vw;height:92vh;display:flex;flex-direction:column}
+    .carto-body{flex:1;min-height:0;display:flex;gap:0}
+    .carto-stage{flex:1;min-width:0;position:relative;background:#05060d;overflow:hidden}
+    .carto-stage svg{display:block;width:100%;height:100%;cursor:grab}
+    .carto-stage svg.dragging{cursor:grabbing}
+    .carto-side{width:230px;flex-shrink:0;border-left:1px solid var(--border);
+      padding:.9rem 1rem;overflow-y:auto;background:var(--surface)}
+    .carto-side h4{font-family:'Cinzel',serif;font-size:.6rem;letter-spacing:.14em;
+      text-transform:uppercase;color:var(--gold);margin:0 0 .5rem}
+    .carto-side h4:not(:first-child){margin-top:1.1rem;padding-top:.9rem;
+      border-top:1px solid var(--border)}
+    .carto-lyr{display:flex;align-items:center;gap:.5rem;padding:.25rem 0;cursor:pointer;
+      font-size:.84rem;color:#cdc9c5}
+    .carto-lyr:hover{color:var(--gold-bright)}
+    .carto-lyr input{accent-color:#c8a84c;cursor:pointer;flex-shrink:0}
+    .carto-note{font-size:.7rem;color:var(--text-muted);font-style:italic;line-height:1.5}
+    .carto-zoom{position:absolute;left:.7rem;bottom:.7rem;display:flex;gap:.3rem}
+    .carto-zoom button{width:28px;height:28px;border:1px solid #3a3650;border-radius:2px;
+      background:rgba(10,10,20,.8);color:#cdc9c5;cursor:pointer;font-size:.9rem;
+      display:flex;align-items:center;justify-content:center}
+    .carto-zoom button:hover{border-color:var(--gold);color:var(--gold-bright)}
+    .carto-find{width:100%;margin-bottom:.5rem}
+    .carto-hits{display:flex;flex-direction:column;gap:.1rem;max-height:190px;overflow-y:auto}
+    .carto-hit{text-align:left;background:none;border:none;color:#cdc9c5;cursor:pointer;
+      font-family:'EB Garamond',serif;font-size:.84rem;padding:.2rem .3rem;border-radius:2px}
+    .carto-hit:hover{background:rgba(232,201,106,.1);color:var(--gold-bright)}
+    .carto-hit small{display:block;font-size:.66rem;color:var(--text-muted)}
+    /* the floating card that follows a hovered pin */
+    .carto-pop{position:absolute;z-index:40;max-width:300px;pointer-events:auto;
+      background:var(--surface);border:1px solid var(--border-gold);border-radius:3px;
+      box-shadow:0 10px 30px rgba(0,0,0,.65);padding:.6rem .75rem;display:none}
+    .carto-pop h5{font-family:'Cinzel',serif;font-size:.68rem;letter-spacing:.1em;
+      text-transform:uppercase;color:var(--gold-bright);margin:0 0 .15rem}
+    .carto-pop .cp-path{font-size:.68rem;color:#8fb4e8;margin-bottom:.4rem;line-height:1.45}
+    .carto-pop .cp-note{font-size:.72rem;color:var(--text-muted);font-style:italic;
+      margin-bottom:.4rem;line-height:1.45}
+    .carto-pop ul{list-style:none;margin:0;padding:0;max-height:210px;overflow-y:auto}
+    .carto-pop li{padding:.12rem 0}
+    .carto-pop li button{background:none;border:none;padding:0;text-align:left;cursor:pointer;
+      font-family:'EB Garamond',serif;font-size:.84rem;color:var(--gold);line-height:1.35}
+    .carto-pop li button:hover{color:var(--gold-bright);text-decoration:underline;
+      text-underline-offset:2px}
+    .carto-pop li small{color:var(--text-muted);font-size:.7rem}
+    /* pins */
+    .pin{cursor:pointer}
+    .pin circle.hit{fill:transparent}
+    .pin:hover circle.dot{stroke:#fff}
+
     /* ── PLACES: path + kind badge ───────────────────────────────── */
     /* One colour per GROUP, not per kind. Five families reading by scale —
        void, worlds, on-world, vessels, elsewhere — so the hue answers "how
@@ -1401,6 +1470,9 @@
           <button onclick="closeLogoMenu();openHierarchy('aos-factions')">&#10050; Grand Alliances</button>
           <button onclick="closeLogoMenu();openHierarchy('aos-realms')">&#10050; The Mortal Realms</button>
         </div>
+        <div class="logo-menu-rule"></div>
+        <div class="logo-menu-head">Departmento Cartographicae</div>
+        <button onclick="closeLogoMenu();openCarto()">&#9733; The Milky Way Galaxy</button>
         <div class="logo-menu-rule"></div>
         <div class="logo-menu-head">Help</div>
         <button onclick="closeLogoMenu();openHelpInscribe()">&#10022; Inscribing a Tome</button>
@@ -3343,7 +3415,7 @@ function openModal(bookId){
   if(mSeriesEl) mSeriesEl.textContent = b.subject || 'Standalone'
   const gbTopic = (globalBooks[b.id] || {}).topic || ''
   const mTopicEl = document.getElementById('mTopic')
-  if(mTopicEl) mTopicEl.textContent = gbTopic.trim() || '\u2014'
+  if(mTopicEl) mTopicEl.textContent = gbTopic.trim() || '—'
   const mTopicIn = document.getElementById('mTopicEdit')
   if(mTopicIn) mTopicIn.value = gbTopic
   loadTopicList()
@@ -3449,12 +3521,12 @@ function openModal(bookId){
   // ── Setting & Age ──
   const gbSA = globalBooks[bookId] || {}
   const setView = document.getElementById('mSetting')
-  const setEdit = document.getElementById('mSettingEdit')
+  const setEdit = document.getElementById('cartoPrimary')
   const ageView = document.getElementById('mAge')
   const ageEdit = document.getElementById('mAgeEdit')
   if(setView) setView.innerHTML = settingDisplayHtml(bookId)
   if(setEdit) setEdit.value = gbSA.setting || ''
-  if(ageView) ageView.textContent = gbSA.age || '\u2014'
+  if(ageView) ageView.textContent = gbSA.age || '—'
   if(ageEdit) ageEdit.value = gbSA.age || ''
   const dl = document.getElementById('settingSuggest')
   if(dl){
@@ -3479,7 +3551,7 @@ function openModal(bookId){
   const tlMill   = document.getElementById('mTimelineMill')
   const tlCirca  = document.getElementById('mTimelineCirca')
   const tlDate   = formatImperialDate(gbT.timeline_year, gbT.timeline_millennium, gbT.timeline_circa)
-  if(tlEl) tlEl.textContent = tlDate || '\u2014'
+  if(tlEl) tlEl.textContent = tlDate || '—'
   if(tlYear)  tlYear.value   = (gbT.timeline_year  != null && gbT.timeline_year  !== '') ? gbT.timeline_year  : ''
   if(tlMill)  tlMill.value   = (gbT.timeline_millennium != null && gbT.timeline_millennium !== '') ? gbT.timeline_millennium : ''
   if(tlCirca) tlCirca.checked = !!gbT.timeline_circa
@@ -3783,7 +3855,7 @@ async function saveModalEdits(){
     type_list:       serializeTypeList(),
     author_list:     serializeAuthorList(),
     faction_list:    serializeFactionList(),
-    setting:         (document.getElementById('mSettingEdit')||{}).value?.trim() || null,
+    setting:         (document.getElementById('cartoPrimary')||{}).value?.trim() || null,
     setting_list:    serializeSettings(),
     characters:      serializeCharacters(),
     age:             (document.getElementById('mAgeEdit')||{}).value || null,
@@ -3865,10 +3937,10 @@ async function saveModalEdits(){
   const setDisp = document.getElementById('mSetting')
   if(setDisp) setDisp.innerHTML = settingDisplayHtml(modalBookId)
   const ageDisp = document.getElementById('mAge')
-  if(ageDisp) ageDisp.textContent = gData.age || '\u2014'
+  if(ageDisp) ageDisp.textContent = gData.age || '—'
   const mTlDisp = document.getElementById('mTimeline')
   if(mTlDisp){
-    mTlDisp.textContent = formatImperialDate(gData.timeline_year, gData.timeline_millennium, gData.timeline_circa) || '\u2014'
+    mTlDisp.textContent = formatImperialDate(gData.timeline_year, gData.timeline_millennium, gData.timeline_circa) || '—'
   }
 
   // Re-load extra series from updated globalBooks cache
@@ -4642,7 +4714,7 @@ function copyTome(){
   document.getElementById('itTopic').value = gb.topic || ''
   document.getElementById('itNotes').value  = bk._notes || ''
   const msg = document.getElementById('inscribeMsg')
-  msg.textContent = 'Copying \u201c' + srcTitle + '\u201d \u2014 all metadata carries over except the cover image. Amend the title (e.g. add [Special Edition]) and inscribe.'
+  msg.textContent = 'Copying \u201c' + srcTitle + '\u201d — all metadata carries over except the cover image. Amend the title (e.g. add [Special Edition]) and inscribe.'
   msg.style.display = 'block'
 }
 Object.assign(window, {copyTome})
@@ -4990,6 +5062,360 @@ document.addEventListener('keydown', e => {
   if(e.key === 'Escape' && helpOpen) closeHelpInscribe()
 })
 Object.assign(window, {openHelpInscribe, closeHelpInscribe, closeHelpInscribeBg})
+
+// ════════════════════════════════════════════════════════════════════════
+//  DEPARTMENTO CARTOGRAPHICAE — the map
+// ════════════════════════════════════════════════════════════════════════
+// Drawn, not photographed. The galaxy is a procedural log-spiral seeded with
+// a fixed PRNG so it is identical every time it opens; the segmenta are true
+// wedges from Terra, which is how the Imperium actually divides the galaxy.
+const CARTO = {
+  terra:  {x:-300, y:30},     // every segmentum boundary radiates from here
+  a: 1000, b: 760,            // galaxy ellipse semi-axes
+  solarR: 215                 // Segmentum Solar is a sphere around Terra
+}
+// Screen angles, degrees, 0 = east and increasing clockwise because y is down.
+const SEGMENTA = [
+  {n:'Segmentum Obscurus',  a0:215, a1:295, c:'#a33a3a'},
+  {n:'Segmentum Pacificus', a0:135, a1:215, c:'#2f6b3a'},
+  {n:'Segmentum Tempestus', a0:55,  a1:135, c:'#2f4d8a'},
+  {n:'Ultima Segmentum',    a0:295, a1:415, c:'#6a6a72'}   // wraps through 0
+]
+let cartoView = {x:-1100, y:-860, w:2200, h:1720}
+let cartoDrag = null
+
+function mulberry32(a){ return () => {
+  a |= 0; a = a + 0x6D2B79F5 | 0
+  let t = Math.imul(a ^ a >>> 15, 1 | a)
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t
+  return ((t ^ t >>> 14) >>> 0) / 4294967296
+}}
+
+// ── the galaxy itself ───────────────────────────────────────────────────
+function cartoGalaxy(){
+  const rnd = mulberry32(40000)
+  let out = '<ellipse cx="0" cy="0" rx="' + CARTO.a + '" ry="' + CARTO.b
+          + '" fill="#0a0d1c" opacity=".85"/>'
+  // Four arms of a logarithmic spiral. r = A*exp(B*t) has to actually reach
+  // the rim: with t running to 3.4pi, B=0.30 and A=42 put the outermost
+  // point at ~1030, just past the semi-major axis. Get B wrong and every
+  // arm collapses into a blob at the core.
+  const ARMS = 4, PTS = 900, TMAX = Math.PI * 3.4
+  for(let arm = 0; arm < ARMS; arm++){
+    const off = arm * (Math.PI * 2 / ARMS)
+    for(let i = 0; i < PTS; i++){
+      const t = (i / PTS) * TMAX
+      const r = 42 * Math.exp(0.30 * t)
+      if(r > CARTO.a * 1.04) break
+      const th = t + off
+      // the arms fray outwards, so jitter grows with radius
+      const jit = 16 + (r / CARTO.a) * 70
+      const x = Math.cos(th) * r + (rnd() - 0.5) * jit * 2
+      const y = Math.sin(th) * r * (CARTO.b / CARTO.a) + (rnd() - 0.5) * jit * 1.5
+      if((x*x)/(CARTO.a*CARTO.a) + (y*y)/(CARTO.b*CARTO.b) > 1) continue
+      const sz = 1.1 + rnd() * 2.4
+      const o  = 0.16 + rnd() * 0.46
+      const tint = rnd()
+      const col = tint > 0.86 ? '#ffd9b0' : tint > 0.7 ? '#cfe0ff' : '#e8eaf2'
+      out += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + sz.toFixed(1)
+           + '" fill="' + col + '" opacity="' + o.toFixed(2) + '"/>'
+    }
+  }
+  // halo field + core
+  for(let i = 0; i < 420; i++){
+    const th = rnd() * Math.PI * 2, rr = Math.sqrt(rnd())
+    const x = Math.cos(th) * rr * CARTO.a, y = Math.sin(th) * rr * CARTO.b
+    out += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="'
+         + (0.8 + rnd() * 1.3).toFixed(1) + '" fill="#dfe4f0" opacity="'
+         + (0.08 + rnd() * 0.22).toFixed(2) + '"/>'
+  }
+  out += '<ellipse cx="0" cy="0" rx="250" ry="150" fill="#f4e2bd" opacity=".16"/>'
+       + '<ellipse cx="0" cy="0" rx="150" ry="92"  fill="#f8ecd2" opacity=".2"/>'
+       + '<ellipse cx="0" cy="0" rx="72"  ry="46"  fill="#fff6e4" opacity=".26"/>'
+  return '<g id="lGalaxy">' + out + '</g>'
+}
+
+// ── segmenta: wedges from Terra, clipped to the galaxy ──────────────────
+function wedge(cx, cy, a0, a1, r){
+  const p0 = [cx + Math.cos(a0 * Math.PI/180) * r, cy + Math.sin(a0 * Math.PI/180) * r]
+  const p1 = [cx + Math.cos(a1 * Math.PI/180) * r, cy + Math.sin(a1 * Math.PI/180) * r]
+  const large = (a1 - a0) > 180 ? 1 : 0
+  return 'M' + cx + ',' + cy + ' L' + p0[0].toFixed(1) + ',' + p0[1].toFixed(1)
+       + ' A' + r + ',' + r + ' 0 ' + large + ' 1 ' + p1[0].toFixed(1) + ',' + p1[1].toFixed(1) + ' Z'
+}
+function cartoSegmenta(){
+  const t = CARTO.terra, R = 2600
+  // the clip path is emitted once by cartoDraw's <defs>; defining it again
+  // here gave two elements the same id
+  let out = '<g clip-path="url(#galClip)">'
+  SEGMENTA.forEach(s => {
+    out += '<path d="' + wedge(t.x, t.y, s.a0, s.a1, R) + '" fill="' + s.c
+         + '" opacity=".3" stroke="' + s.c + '" stroke-opacity=".85" stroke-width="2"/>'
+  })
+  // Solar sits on top: a sphere around Terra, not a wedge
+  out += '<circle cx="' + t.x + '" cy="' + t.y + '" r="' + CARTO.solarR
+       + '" fill="#8a7a3a" opacity=".32" stroke="#c8a84c" stroke-width="2"/>'
+  out += '</g>'
+  // labels, placed in open space inside each wedge
+  const L = [
+    ['Segmentum Obscurus', -340, -330], ['Segmentum Pacificus', -760, 160],
+    ['Segmentum Tempestus', -270, 470], ['Ultima Segmentum', 430, 90],
+    ['Segmentum Solar', -300, 140]
+  ]
+  L.forEach(([n, x, y]) => {
+    out += '<text x="' + x + '" y="' + y + '" text-anchor="middle" fill="#e8c96a" opacity=".85"'
+         + ' font-family="Cinzel,serif" font-size="34" letter-spacing="2">' + esc(n) + '</text>'
+  })
+  return '<g id="lSeg">' + out + '</g>'
+}
+
+// ── the Great Rift ──────────────────────────────────────────────────────
+// Runs from the Eye of Terror clear across the galaxy, splitting Imperium
+// Sanctus (Terra's side) from Imperium Nihilus.
+function cartoRift(){
+  const d = 'M -470,-340 C -250,-170 -40,-120 180,-200 C 420,-290 700,-250 980,-120'
+  return '<g id="lRift" clip-path="url(#galClip)">'
+    + '<path d="' + d + '" fill="none" stroke="#d14fa0" stroke-width="86" opacity=".16" stroke-linecap="round"/>'
+    + '<path d="' + d + '" fill="none" stroke="#e86ab8" stroke-width="42" opacity=".26" stroke-linecap="round"/>'
+    + '<path d="' + d + '" fill="none" stroke="#ffb3e4" stroke-width="12" opacity=".5"  stroke-linecap="round"/>'
+    + '<text x="560" y="-300" text-anchor="middle" fill="#ffb3e4" opacity=".8"'
+    + ' font-family="Cinzel,serif" font-size="30" letter-spacing="2">Cicatrix Maledictum</text>'
+    + '<text x="-620" y="420" fill="#cdc9c5" opacity=".55" font-family="Cinzel,serif" font-size="26">Imperium Sanctus</text>'
+    + '<text x="120" y="-470" fill="#cdc9c5" opacity=".55" font-family="Cinzel,serif" font-size="26">Imperium Nihilus</text>'
+    + '</g>'
+}
+
+// ── polar grid centred on Terra, as the Imperium would draw it ──────────
+function cartoGrid(){
+  const t = CARTO.terra
+  let out = '<g id="lGrid" clip-path="url(#galClip)" stroke="#9fb4c8" stroke-opacity=".16" fill="none" stroke-width="1.5">'
+  for(let r = 200; r <= 2400; r += 200) out += '<circle cx="' + t.x + '" cy="' + t.y + '" r="' + r + '"/>'
+  for(let a = 0; a < 360; a += 15){
+    const rad = a * Math.PI / 180
+    out += '<line x1="' + t.x + '" y1="' + t.y + '" x2="' + (t.x + Math.cos(rad)*2400).toFixed(0)
+         + '" y2="' + (t.y + Math.sin(rad)*2400).toFixed(0) + '"/>'
+  }
+  return out + '</g>'
+}
+
+// ── marks ───────────────────────────────────────────────────────────────
+// Which books sit at which mappable place. A book's setting resolves to the
+// nearest ancestor that has coordinates, so a story set in a hive city pins
+// on its world and three books on Armageddon become one pin, not three.
+function cartoBookPins(){
+  const at = {}
+  BOOKS.forEach(b => {
+    settingPathsFor(b.id).forEach(path => {
+      const leaf = splitPlace(path).pop()
+      if(!leaf) return
+      const anc = gazAnchor(leaf)
+      if(!anc) return
+      ;(at[anc.name] = at[anc.name] || {x:anc.x, y:anc.y, books:[]})
+      if(!at[anc.name].books.some(x => x.id === b.id)) at[anc.name].books.push(b)
+    })
+  })
+  return at
+}
+
+function cartoDraw(){
+  const svg = document.getElementById('cartoSvg')
+  if(!svg) return
+  const on = id => { const e = document.getElementById(id); return e && e.checked }
+  let out = '<defs><clipPath id="galClip"><ellipse cx="0" cy="0" rx="' + CARTO.a
+          + '" ry="' + CARTO.b + '"/></clipPath></defs>'
+  out += '<rect x="-1100" y="-860" width="2200" height="1720" fill="#05060d"/>'
+  if(on('lyrGalaxy'))   out += cartoGalaxy()
+  if(on('lyrSegmenta')) out += cartoSegmenta()
+  if(on('lyrRift'))     out += cartoRift()
+  if(on('lyrGrid'))     out += cartoGrid()
+
+  // every gazetteer place with coordinates, as a faint reference layer
+  if(on('lyrPlaces')){
+    out += '<g id="lPlaces">'
+    for(const n in GAZ){
+      const g = GAZ[n]
+      if(typeof g.x !== 'number' || g.k === 'Segmentum') continue
+      out += '<circle cx="' + g.x + '" cy="' + g.y + '" r="4" fill="#9fb4c8" opacity=".55"/>'
+           + '<text x="' + (g.x + 9) + '" y="' + (g.y + 5) + '" fill="#9fb4c8" opacity=".6"'
+           + ' font-family="EB Garamond,serif" font-size="17">' + esc(n) + '</text>'
+    }
+    out += '</g>'
+  }
+
+  // Terra always gets a mark: it is the origin of the whole scheme
+  out += '<g><circle cx="' + CARTO.terra.x + '" cy="' + CARTO.terra.y + '" r="7" fill="#e8c96a"/>'
+       + '<text x="' + (CARTO.terra.x + 13) + '" y="' + (CARTO.terra.y + 6) + '" fill="#e8c96a"'
+       + ' font-family="Cinzel,serif" font-size="21">Terra</text></g>'
+
+  if(on('lyrTomes')){
+    const at = cartoBookPins()
+    out += '<g id="lTomes">'
+    for(const n in at){
+      const p = at[n], c = p.books.length
+      const r = Math.min(9 + Math.sqrt(c) * 5, 30)
+      out += '<g class="pin" data-place="' + esc(n) + '">'
+           + '<circle class="dot" cx="' + p.x + '" cy="' + p.y + '" r="' + r.toFixed(1) + '"'
+           + ' fill="rgba(232,201,106,.22)" stroke="#e8c96a" stroke-width="2.5"/>'
+           + '<text x="' + p.x + '" y="' + (p.y + 7) + '" text-anchor="middle" fill="#f4e2bd"'
+           + ' font-family="Cinzel,serif" font-size="' + (c > 9 ? 20 : 19) + '"'
+           + ' pointer-events="none">' + c + '</text>'
+           + '<circle class="hit" cx="' + p.x + '" cy="' + p.y + '" r="' + (r + 10).toFixed(1) + '"/>'
+           + '</g>'
+    }
+    out += '</g>'
+  }
+  svg.innerHTML = out
+  svg.setAttribute('viewBox', [cartoView.x, cartoView.y, cartoView.w, cartoView.h].join(' '))
+  cartoLegendText()
+}
+
+function cartoLegendText(){
+  const el = document.getElementById('cartoLegend')
+  if(!el) return
+  const at = cartoBookPins()
+  const pins = Object.keys(at).length
+  let tomes = 0
+  for(const n in at) tomes += at[n].books.length
+  el.innerHTML = 'A gold ring is a place with tomes set there; the number is how many. '
+    + 'Hover one to list them. Drag to pan, scroll to zoom.<br><br>'
+    + '<b style="font-style:normal;color:var(--gold)">' + tomes + '</b> tome'
+    + (tomes === 1 ? '' : 's') + ' located at <b style="font-style:normal;color:var(--gold)">'
+    + pins + '</b> place' + (pins === 1 ? '' : 's') + '. '
+    + 'Settings that name no gazetteer place cannot be pinned yet.'
+}
+
+// ── hover card ──────────────────────────────────────────────────────────
+function cartoPopShow(place, clientX, clientY){
+  const pop = document.getElementById('cartoPop')
+  const stage = document.getElementById('cartoStage')
+  if(!pop || !stage) return
+  const at = cartoBookPins()[place]
+  if(!at) return
+  const g = GAZ[place] || {}
+  pop.innerHTML = '<h5>' + esc(place) + '</h5>'
+    + '<div class="cp-path">' + esc(gazPathString(place)) + '</div>'
+    + (g.n ? '<div class="cp-note">' + esc(g.n) + '</div>' : '')
+    + '<ul>' + at.books
+        .slice().sort((a,b) => (a.year||0) - (b.year||0) || a.title.localeCompare(b.title))
+        .map(b => '<li><button type="button" data-book="' + esc(b.id) + '">' + esc(b.title)
+          + ' <small>' + esc(String(b.year || '')) + '</small></button></li>').join('')
+    + '</ul>'
+  const r = stage.getBoundingClientRect()
+  pop.style.display = 'block'
+  const w = pop.offsetWidth, h = pop.offsetHeight
+  let left = clientX - r.left + 16, top = clientY - r.top + 14
+  if(left + w > r.width - 8)  left = clientX - r.left - w - 16
+  if(top + h > r.height - 8)  top = Math.max(8, r.height - h - 8)
+  pop.style.left = left + 'px'
+  pop.style.top  = top + 'px'
+}
+function cartoPopHide(){
+  const pop = document.getElementById('cartoPop')
+  if(pop) pop.style.display = 'none'
+}
+
+// ── pan, zoom, find ─────────────────────────────────────────────────────
+function cartoZoom(f, cx, cy){
+  const v = cartoView
+  const nw = Math.min(Math.max(v.w * f, 420), 4000)
+  const nh = nw * (v.h / v.w)
+  const ax = (typeof cx === 'number') ? cx : v.x + v.w/2
+  const ay = (typeof cy === 'number') ? cy : v.y + v.h/2
+  cartoView = {x: ax - (ax - v.x) * (nw / v.w), y: ay - (ay - v.y) * (nh / v.h), w: nw, h: nh}
+  const svg = document.getElementById('cartoSvg')
+  if(svg) svg.setAttribute('viewBox', [cartoView.x, cartoView.y, cartoView.w, cartoView.h].join(' '))
+}
+function cartoReset(){
+  cartoView = {x:-1100, y:-860, w:2200, h:1720}
+  const svg = document.getElementById('cartoSvg')
+  if(svg) svg.setAttribute('viewBox', '-1100 -860 2200 1720')
+}
+function cartoCentreOn(name){
+  const a = gazAnchor(name)
+  if(!a) return
+  const w = 700, h = w * (1720 / 2200)
+  cartoView = {x: a.x - w/2, y: a.y - h/2, w, h}
+  const svg = document.getElementById('cartoSvg')
+  if(svg) svg.setAttribute('viewBox', [cartoView.x, cartoView.y, cartoView.w, cartoView.h].join(' '))
+}
+function cartoFindGo(){
+  const q = (document.getElementById('cartoFind') || {}).value || ''
+  const box = document.getElementById('cartoHits')
+  if(!box) return
+  const hits = gazSuggest(q, 12)
+  box.innerHTML = hits.map(h => {
+    const anc = gazAnchor(h)
+    return '<button type="button" class="carto-hit" data-go="' + esc(h) + '">' + esc(h)
+      + '<small>' + esc((GAZ[h] || {}).k || '') + (anc ? '' : ' · not on the map') + '</small></button>'
+  }).join('')
+}
+
+function openCarto(){
+  document.getElementById('cartoModal').style.display = 'flex'
+  document.body.style.overflow = 'hidden'
+  cartoReset()
+  cartoDraw()
+  cartoOpen = true
+}
+function closeCarto(){
+  document.getElementById('cartoModal').style.display = 'none'
+  document.body.style.overflow = ''
+  cartoPopHide()
+  cartoOpen = false
+}
+function closeCartoBg(e){ if(e.target.id === 'cartoModal') closeCarto() }
+let cartoOpen = false
+
+// stage interaction: one listener set, bound once
+{
+  const stage = document.getElementById('cartoStage')
+  const svg   = document.getElementById('cartoSvg')
+  if(stage && svg){
+    svg.addEventListener('mousedown', e => {
+      cartoDrag = {sx:e.clientX, sy:e.clientY, vx:cartoView.x, vy:cartoView.y}
+      svg.classList.add('dragging')
+    })
+    window.addEventListener('mouseup', () => { cartoDrag = null; svg.classList.remove('dragging') })
+    window.addEventListener('mousemove', e => {
+      if(!cartoDrag) return
+      const r = svg.getBoundingClientRect()
+      const sx = cartoView.w / r.width, sy = cartoView.h / r.height
+      cartoView.x = cartoDrag.vx - (e.clientX - cartoDrag.sx) * sx
+      cartoView.y = cartoDrag.vy - (e.clientY - cartoDrag.sy) * sy
+      svg.setAttribute('viewBox', [cartoView.x, cartoView.y, cartoView.w, cartoView.h].join(' '))
+    })
+    svg.addEventListener('wheel', e => {
+      e.preventDefault()
+      const r = svg.getBoundingClientRect()
+      const ax = cartoView.x + ((e.clientX - r.left) / r.width)  * cartoView.w
+      const ay = cartoView.y + ((e.clientY - r.top)  / r.height) * cartoView.h
+      cartoZoom(e.deltaY > 0 ? 1.12 : 0.89, ax, ay)
+    }, {passive:false})
+    // pins: hover to list, click a title to open that book
+    svg.addEventListener('mouseover', e => {
+      const pin = e.target.closest ? e.target.closest('.pin') : null
+      if(pin) cartoPopShow(pin.dataset.place, e.clientX, e.clientY)
+    })
+    stage.addEventListener('mouseleave', cartoPopHide)
+    const pop = document.getElementById('cartoPop')
+    if(pop) pop.addEventListener('click', e => {
+      const btn = e.target.closest('button[data-book]')
+      if(!btn) return
+      closeCarto()
+      openModal(btn.dataset.book)
+    })
+  }
+  const hits = document.getElementById('cartoHits')
+  if(hits) hits.addEventListener('click', e => {
+    const btn = e.target.closest('button[data-go]')
+    if(btn) cartoCentreOn(btn.dataset.go)
+  })
+}
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && cartoOpen) closeCarto() })
+
+Object.assign(window, {openCarto, closeCarto, closeCartoBg, cartoDraw, cartoZoom,
+                       cartoReset, cartoFindGo, cartoCentreOn})
+
 
 
 function openInscribeModal(){
@@ -5696,13 +6122,12 @@ let pendingPlaceKinds = {}
 
 function renderPlaceKinds(){
   const bookId = modalBookId
-  const wrap = document.getElementById('placeKindWrap')
-  const rows = document.getElementById('placeKindRows')
-  if(!wrap || !rows) return
+  const rows = document.getElementById('cartoKindRows')
+  if(!rows) return
   // Read the live inputs, not the saved record: the pickers should follow
   // what you are typing into the path, before any of it is saved.
   const typed = []
-  const primary = (document.getElementById('mSettingEdit') || {}).value || ''
+  const primary = (document.getElementById('cartoPrimary') || {}).value || ''
   ;[primary, ...settingList].forEach(p => splitPlace(p).forEach(t => {
     if(t && !typed.some(x => placeKey(x) === placeKey(t))) typed.push(t)
   }))
@@ -5743,6 +6168,177 @@ async function commitPlaceKinds(){
 }
 
 Object.assign(window, {setPlaceKind, renderPlaceKinds})
+
+// ════════════════════════════════════════════════════════════════════════
+//  CARTOGRAPHY TAB — where a book's places are entered
+// ════════════════════════════════════════════════════════════════════════
+// The setting used to be one input in the dossier grid, which had room for a
+// single line. It lives here now: a primary path, any number of further
+// places, and a kind per place. Picking from the gazetteer fills the whole
+// chain, so "Helsreach" becomes the full Segmentum-to-hive path in one go.
+let cartoAcSel = -1
+
+function cartoAcEl(inputId){ return document.getElementById(inputId + 'Ac') }
+
+function cartoLookup(inputId){
+  const inp = document.getElementById(inputId)
+  const ac  = cartoAcEl(inputId)
+  if(!inp || !ac) return
+  // Suggest on the LAST tier only: once a path is part-written, you are
+  // naming the next place down, not re-naming the whole chain.
+  const tail = inp.value.split(':').pop().trim()
+  const hits = gazSuggest(tail, 8)
+  cartoAcSel = -1
+  if(!hits.length){ ac.style.display = 'none'; ac.innerHTML = ''; cartoRefreshPreview(); return }
+  // JSON.stringify emits double quotes, which closed the onclick="..."
+  // attribute and left the handler unparseable. The name rides in a data
+  // attribute instead, picked up by the delegated listener below.
+  ac.innerHTML = hits.map(h => {
+    const g = GAZ[h] || {}
+    const anc = gazPath(h).slice(0, -1).join(': ')
+    return '<button type="button" data-place="' + esc(h) + '">' + esc(h)
+      + '<small>' + esc(g.k || '') + (anc ? ' · ' + esc(anc) : '')
+      + '</small></button>'
+  }).join('')
+  ac.style.display = 'block'
+  cartoRefreshPreview()
+}
+
+// Taking a suggestion replaces the whole field with the gazetteer's own
+// path — that is the point of the feature. Typing a place the gazetteer has
+// never heard of still works; it is simply left as written.
+function cartoPick(inputId, name){
+  const inp = document.getElementById(inputId)
+  const ac  = cartoAcEl(inputId)
+  if(!inp) return
+  const full = gazPathString(name) || name
+  if(inputId === 'cartoExtra'){
+    if(!settingList.some(x => placeKey(x) === placeKey(full))) settingList.push(full)
+    inp.value = ''
+    renderSettingTags()
+  } else {
+    inp.value = full
+  }
+  if(ac){ ac.style.display = 'none'; ac.innerHTML = '' }
+  cartoAdoptKinds(name)
+  cartoRefreshPreview()
+  renderPlaceKinds()
+  inp.focus()
+}
+
+// The gazetteer knows what each place IS, so taking a suggestion also fills
+// in the kinds for every tier of the chain — but only where you have not
+// already set one yourself.
+function cartoAdoptKinds(name){
+  gazPath(name).forEach(t => {
+    const key = placeKey(t), k = (GAZ[t] || {}).k
+    if(!k || !PLACE_KIND_GROUP[k]) return          // Segmentum/Sector are not badge kinds
+    if(placeKinds[key] || pendingPlaceKinds[key]) return
+    pendingPlaceKinds[key] = k
+  })
+}
+
+function cartoKeydown(e, inputId){
+  const ac = cartoAcEl(inputId)
+  const btns = ac && ac.style.display !== 'none' ? [...ac.querySelectorAll('button')] : []
+  if(btns.length && (e.key === 'ArrowDown' || e.key === 'ArrowUp')){
+    e.preventDefault()
+    cartoAcSel += (e.key === 'ArrowDown' ? 1 : -1)
+    if(cartoAcSel < 0) cartoAcSel = btns.length - 1
+    if(cartoAcSel >= btns.length) cartoAcSel = 0
+    btns.forEach((b,i) => b.classList.toggle('sel', i === cartoAcSel))
+    btns[cartoAcSel].scrollIntoView({block:'nearest'})
+    return
+  }
+  if(e.key === 'Escape' && ac){ ac.style.display = 'none'; return }
+  if(e.key === 'Backspace' && inputId === 'cartoExtra' && !e.target.value && settingList.length){
+    settingList.pop(); renderSettingTags(); renderPlaceKinds(); return
+  }
+  if(e.key !== 'Enter') return
+  e.preventDefault()
+  if(cartoAcSel >= 0 && btns[cartoAcSel]){ btns[cartoAcSel].click(); return }
+  if(inputId === 'cartoExtra'){
+    const v = e.target.value.trim()
+    if(v && !settingList.some(x => placeKey(x) === placeKey(v))){
+      settingList.push(v); e.target.value = ''; renderSettingTags()
+    }
+  }
+  if(ac) ac.style.display = 'none'
+  cartoRefreshPreview()
+  renderPlaceKinds()
+}
+
+// Live preview, rendered by the same function the Summary tab uses, so what
+// you see here is literally what the dossier will show.
+function cartoRefreshPreview(){
+  const prev = document.getElementById('cartoPreview')
+  const pathEl = document.getElementById('cartoPrimaryPath')
+  const primary = (document.getElementById('cartoPrimary') || {}).value || ''
+  if(pathEl){
+    const leaf = splitPlace(primary).pop() || ''
+    const known = gazFind(leaf)
+    pathEl.textContent = known
+      ? (splitPlace(primary).length > 1 ? '' : 'Gazetteer: ' + gazPathString(known))
+      : (leaf ? 'Not in the gazetteer — kept as typed.' : '')
+  }
+  if(!prev) return
+  const paths = [primary, ...settingList].filter(p => String(p).trim())
+  if(!paths.length){ prev.innerHTML = '<span style="color:var(--text-muted);font-style:italic">Nothing set yet.</span>'; return }
+  prev.innerHTML = paths.map(path => {
+    const tiers = splitPlace(path)
+    if(!tiers.length) return ''
+    const leaf = tiers[tiers.length - 1]
+    const key  = placeKey(leaf)
+    const k    = (key in pendingPlaceKinds) ? pendingPlaceKinds[key] : kindOf(leaf)
+    const crumbs = tiers.map((t,i) =>
+        (i ? '<span class="pl-sep">›</span>' : '')
+        + '<span class="' + (i === tiers.length-1 ? 'pl-leaf' : 'pl-anc') + '">' + esc(t) + '</span>'
+      ).join('')
+    const badge = (k && PLACE_KIND_GROUP[k])
+      ? '<span class="pl-kind pk-' + PLACE_KIND_GROUP[k] + '">' + esc(k) + '</span>' : ''
+    return '<span class="pl-path">' + crumbs + badge + '</span>'
+  }).filter(Boolean).join('')
+}
+
+// Opening the tab loads this book's places into the fields.
+function renderCartoTab(){
+  const inp = document.getElementById('cartoPrimary')
+  if(!inp) return
+  const gb = globalBooks[modalBookId] || {}
+  if(document.activeElement !== inp) inp.value = gb.setting || ''
+  renderPlaceKinds()
+  cartoRefreshPreview()
+  const head = document.getElementById('cartoPreviewHead')
+  if(head){
+    head.textContent = modalEditMode ? 'As it will read' : 'Places'
+    head.style.marginTop = modalEditMode ? '1.1rem' : '0'
+  }
+}
+
+// One delegated listener per list. mousedown fires before the input's blur,
+// so the pick lands even though focus is leaving the field.
+;['cartoPrimary','cartoExtra'].forEach(id => {
+  const ac = document.getElementById(id + 'Ac')
+  if(!ac) return
+  ac.addEventListener('mousedown', e => {
+    const btn = e.target.closest('button[data-place]')
+    if(!btn) return
+    e.preventDefault()
+    cartoPick(id, btn.dataset.place)
+  })
+})
+
+// Dismiss an open suggestion list on an outside click.
+document.addEventListener('mousedown', e => {
+  ['cartoPrimary','cartoExtra'].forEach(id => {
+    const ac = cartoAcEl(id)
+    if(ac && ac.style.display !== 'none' && !ac.contains(e.target)
+       && e.target !== document.getElementById(id)) ac.style.display = 'none'
+  })
+})
+
+Object.assign(window, {cartoLookup, cartoPick, cartoKeydown, renderCartoTab})
+
 
 // ── Place kinds ─────────────────────────────────────────────────────────
 // Same trick as custom subjects above: one sentinel row in books_global
@@ -5843,6 +6439,8 @@ function switchContentTab(tab){
   document.getElementById('tabSpoiler').classList.toggle('active', tab==='spoiler')
   const tabDP = document.getElementById('tabDP')
   if(tabDP) tabDP.classList.toggle('active', tab==='dp')
+  const tabCarto = document.getElementById('tabCarto')
+  if(tabCarto) tabCarto.classList.toggle('active', tab==='carto')
   const tabAI2 = document.getElementById('tabAI')
   if(tabAI2) tabAI2.classList.toggle('active', tab==='ai')
 
@@ -5853,6 +6451,10 @@ function switchContentTab(tab){
     if(panelDP) panelDP.style.display = 'none'
     const panelAI2 = document.getElementById('panelAI')
     if(panelAI2) panelAI2.style.display = 'none'
+    // Cartography is the one panel that is MORE useful in edit mode, so it
+    // shows in both — it is where the place data is actually entered.
+    const panelCarto1 = document.getElementById('panelCarto')
+    if(panelCarto1) panelCarto1.style.display = tab==='carto' ? 'flex' : 'none'
     document.getElementById('rteWrap').classList.toggle('visible', tab==='summary')
     const rteWrapSpoiler = document.getElementById('rteWrapSpoiler')
     if(rteWrapSpoiler) rteWrapSpoiler.classList.toggle('visible', tab==='spoiler')
@@ -5867,7 +6469,10 @@ function switchContentTab(tab){
     if(panelDP) panelDP.style.display = tab==='dp' ? 'flex' : 'none'
     const panelAI2 = document.getElementById('panelAI')
     if(panelAI2) panelAI2.style.display = tab==='ai' ? 'flex' : 'none'
+    const panelCarto2 = document.getElementById('panelCarto')
+    if(panelCarto2) panelCarto2.style.display = tab==='carto' ? 'flex' : 'none'
   }
+  if(tab==='carto') renderCartoTab()
 
   // Reset spoiler shield when switching to spoiler tab
   if(tab==='spoiler'){
@@ -6476,7 +7081,7 @@ Object.assign(window, {authorTagKeydown, removeAuthorTag})
 // "Vulkan, Lord of Drakes" would otherwise be split into bogus halves.
 // Whatever is still sitting in the box is committed on blur and again just
 // before save, so a half-typed entry is never silently dropped.
-const TAG_INPUT_IDS = ['authorTagInput','factionTagInput','settingTagInput',
+const TAG_INPUT_IDS = ['authorTagInput','factionTagInput','cartoExtra',
                        'characterTagInput','seriesExtraInput','containedTagInput','lineageInput']
 
 function commitPendingTags(){ TAG_INPUT_IDS.forEach(commitPendingTag) }
@@ -6494,7 +7099,7 @@ function commitPendingTag(id){
     case 'factionTagInput':
       if(!has(extraFactionList, val)){ extraFactionList.push(val); renderFactionTags() }
       inp.value = ''; break
-    case 'settingTagInput':
+    case 'cartoExtra':
       if(!has(settingList, val)){ settingList.push(val); renderSettingTags() }
       inp.value = ''; break
     case 'characterTagInput':
@@ -6862,8 +7467,8 @@ function renderLineage(){
     wrap.insertBefore(item, inp)
   })
   inp.placeholder = lineageTiers.length
-    ? 'Add a narrower tier\u2026'
-    : 'Broadest first, then Enter \u2014 Adeptus Astartes, Imperial Fists, Black Templars'
+    ? 'Add a narrower tier…'
+    : 'Broadest first, then Enter — Adeptus Astartes, Imperial Fists, Black Templars'
 }
 
 function removeLineageTier(i){
@@ -6939,6 +7544,194 @@ function splitFaction(bookId){
 }
 
 // ════════════════════════════════════════════════════════════════════════
+//  DEPARTMENTO CARTOGRAPHICAE — the gazetteer
+// ════════════════════════════════════════════════════════════════════════
+// A flat map of place -> {kind, parent, coords}. The PATH is derived by
+// walking parents, which is what lets depth be ragged: Armageddon is
+// documented right down to its sub-sector, while Fenris has a Segmentum and
+// little else, and "Segmentum Obscurus: Fenris" is a complete path, not a
+// broken one. Most of the galaxy is like Fenris.
+//
+// x/y are schematic galaxy coordinates, not canon: the galaxy is an ellipse
+// 2000 x 1520 centred on 0,0 with Terra at -300,30, and worlds are placed by
+// their canonical segmentum and whatever relative position the sources give.
+// Only the level that gets pinned needs coordinates — a city inherits its
+// world's, a world its system's.
+//
+// EXTENDING THIS: add a line. Parent must already exist. Give coordinates
+// only to systems and to worlds with no system node.
+const GAZ = {
+  // ── the five segmenta ────────────────────────────────────────────────
+  'Segmentum Solar':    {k:'Segmentum', p:null, x:-300, y:30,   n:'Centred on Terra. Fortress world: Mars.'},
+  'Segmentum Obscurus': {k:'Segmentum', p:null, x:-380, y:-300, n:'Galactic north. Fortress world: Cypra Mundi.'},
+  'Segmentum Pacificus':{k:'Segmentum', p:null, x:-740, y:140,  n:'Galactic west. Fortress world: Hydraphur.'},
+  'Segmentum Tempestus':{k:'Segmentum', p:null, x:-290, y:400,  n:'Galactic south. Fortress world: Bakka.'},
+  'Ultima Segmentum':   {k:'Segmentum', p:null, x:450,  y:60,   n:'Galactic east, by far the largest. Fortress world: Kar Duniash.'},
+
+  // ── SEGMENTUM SOLAR ──────────────────────────────────────────────────
+  'Sector Solar':   {k:'Sector', p:'Segmentum Solar'},
+  'Sol System':     {k:'Star System', p:'Sector Solar', x:-300, y:30},
+  'Terra':          {k:'World', p:'Sol System', n:'The Throneworld. Holy Terra.'},
+  'Mars':           {k:'World', p:'Sol System', n:'Forge world, seat of the Adeptus Mechanicus.'},
+  'Luna':           {k:'Moon', p:'Sol System'},
+  'Titan':          {k:'Moon', p:'Sol System', n:'Fortress of the Grey Knights.'},
+  'Convent Prioris':{k:'Fortress', p:'Terra', n:'Adepta Sororitas convent on Terra.'},
+  'The Imperial Palace': {k:'Fortress', p:'Terra'},
+
+  'Armageddon Sector':    {k:'Sector', p:'Segmentum Solar'},
+  'Armageddon Subsector': {k:'Sub-sector', p:'Armageddon Sector'},
+  'Armageddon System':    {k:'Star System', p:'Armageddon Subsector', x:-395, y:-95},
+  'Armageddon':   {k:'Hive World', p:'Armageddon System', n:'Hive world and industrial world. Three wars against Ghazghkull.'},
+  'Helsreach':    {k:'Hive City', p:'Armageddon', n:'Port hive, devoted to fuel production.'},
+  'Hades Hive':   {k:'Hive City', p:'Armageddon', n:'Destroyed by orbital bombardment in the Third War.'},
+  'Hive Infernus':{k:'Hive City', p:'Armageddon'},
+  'Hive Tartarus':{k:'Hive City', p:'Armageddon'},
+  'Hive Acheron': {k:'Hive City', p:'Armageddon'},
+  'Hive Volcanus':{k:'Hive City', p:'Armageddon'},
+  'Armageddon Prime':   {k:'Region', p:'Armageddon', n:'Continent west of the Hemispheric Ocean.'},
+  'Armageddon Secundus':{k:'Region', p:'Armageddon', n:'Continent holding most of the great hives.'},
+  'Fire Wastes':  {k:'Region', p:'Armageddon'},
+  'Deadlands':    {k:'Region', p:'Armageddon'},
+
+  'Necromunda':      {k:'Hive World', p:'Segmentum Solar', x:-250, y:170, n:'Hive world and Astartes recruiting world. Formerly Araneus Prime.'},
+  'Hive Primus':     {k:'Hive City', p:'Necromunda', n:'Seat of House Helmawr.'},
+  'Hive Secundus':   {k:'Hive City', p:'Necromunda'},
+  'Hive Trazior':    {k:'Hive City', p:'Necromunda'},
+  'The Underhive':   {k:'Region', p:'Necromunda'},
+  'The Sump':        {k:'Region', p:'Necromunda'},
+  'Ash Wastes':      {k:'Region', p:'Necromunda'},
+
+  'Catachan': {k:'World', p:'Segmentum Solar', x:-150, y:120, n:'Death world. Home of the Catachan Jungle Fighters.'},
+  'Elysia':   {k:'World', p:'Segmentum Solar', x:-425, y:-125, n:'Civilised world ~30 ly from Armageddon. Home of the Elysian Drop Troops.'},
+
+  // ── SEGMENTUM OBSCURUS ───────────────────────────────────────────────
+  'Cadian Sector':    {k:'Sector', p:'Segmentum Obscurus'},
+  'Cadian Subsector': {k:'Sub-sector', p:'Cadian Sector'},
+  'Cadian System':    {k:'Star System', p:'Cadian Subsector', x:-400, y:-280},
+  'Cadia':            {k:'World', p:'Cadian System', n:'Fortress world guarding the Cadian Gate. Destroyed, 999.M41.'},
+  'Kasr Kraf':        {k:'Fortress', p:'Cadia'},
+  'The Cadian Gate':  {k:'Region', p:'Cadian Sector'},
+
+  'Eye of Terror': {k:'The Warp', p:'Segmentum Obscurus', x:-440, y:-310, n:'Vast warp rift. The Eye.'},
+  'Caliban':       {k:'World', p:'Segmentum Obscurus', x:-470, y:-345, n:'Dark Angels homeworld. Shattered at the close of the Heresy.'},
+  'The Rock':      {k:'Space Station', p:'Segmentum Obscurus', x:-455, y:-330, n:'Dark Angels fortress-monastery, the surviving core of Caliban. Mobile.'},
+
+  'Nachmund Sector':    {k:'Sector', p:'Segmentum Obscurus'},
+  'Nachmund Subsector': {k:'Sub-sector', p:'Nachmund Sector'},
+  'Vigilus System':     {k:'Star System', p:'Nachmund Subsector', x:-180, y:-400},
+  'Vigilus':            {k:'Hive World', p:'Vigilus System', n:'Sentinel world at the Imperium Nihilus end of the Nachmund Gauntlet.'},
+  'Nachmund Gauntlet':  {k:'Region', p:'Nachmund Sector', n:'One of two stable routes through the Great Rift.'},
+
+  'Calixis Sector': {k:'Sector', p:'Segmentum Obscurus'},
+  'Scintilla':      {k:'Hive World', p:'Calixis Sector', x:-700, y:-230, n:'Capital of the Calixis Sector.'},
+  'Cypra Mundi':    {k:'World', p:'Segmentum Obscurus', x:-300, y:-420, n:'Forge world. Segmentum fortress of Obscurus.'},
+  'Agripinaa':      {k:'World', p:'Segmentum Obscurus', x:-360, y:-230, n:'Forge world near the Eye.'},
+  'Mordian':        {k:'Hive World', p:'Segmentum Obscurus', x:-250, y:-330},
+  'Vostroya':       {k:'World', p:'Segmentum Obscurus', x:-430, y:-160, n:'Industrial world. Home of the Vostroyan Firstborn.'},
+  'Medusa':         {k:'World', p:'Segmentum Obscurus', x:-620, y:-170, n:'Iron Hands homeworld.'},
+  'Piscina IV':     {k:'World', p:'Segmentum Obscurus', x:-330, y:-350},
+  'Lucius':         {k:'World', p:'Segmentum Obscurus', x:-250, y:-280, n:'Forge world.'},
+  'Fenris Sector':     {k:'Sector', p:'Segmentum Solar', n:'Lexicanum places this sector in Solar; its own planet list says Obscurus. Sources conflict.'},
+  'Svarteldari Subsector': {k:'Sub-sector', p:'Fenris Sector'},
+  'Fenris System':  {k:'Star System', p:'Svarteldari Subsector', x:-520, y:-200},
+  'Fenris':         {k:'World', p:'Fenris System', n:'Space Wolves homeworld. Death world.'},
+  'Midgardia':      {k:'World', p:'Fenris System'},
+
+  // ── SEGMENTUM PACIFICUS ──────────────────────────────────────────────
+  'Hydraphur':     {k:'World', p:'Segmentum Pacificus', x:-700, y:100, n:'Segmentum fortress of Pacificus.'},
+  'Macharia':      {k:'World', p:'Segmentum Pacificus', x:-800, y:60},
+  'Sabbat Worlds': {k:'Sector', p:'Segmentum Pacificus', x:-760, y:230, n:'Theatre of the Sabbat Worlds Crusade.'},
+  'Chiros':        {k:'World', p:'Segmentum Pacificus', x:-820, y:150},
+
+  // ── SEGMENTUM TEMPESTUS ──────────────────────────────────────────────
+  'Bakka':       {k:'World', p:'Segmentum Tempestus', x:-280, y:300, n:'Segmentum fortress of Tempestus.'},
+  'Krieg':       {k:'World', p:'Segmentum Tempestus', x:-200, y:420, n:'Home of the Death Korps of Krieg.'},
+  'Tallarn':     {k:'World', p:'Segmentum Tempestus', x:-350, y:380, n:'Desert world. Home of the Tallarn Desert Raiders.'},
+  'Inwit':       {k:'World', p:'Segmentum Tempestus', x:-420, y:300, n:'Imperial Fists homeworld.'},
+  'Deliverance': {k:'Moon', p:'Segmentum Tempestus', x:-230, y:500, n:'Raven Guard homeworld, moon of Kiavahr.'},
+  'Barbarus':    {k:'World', p:'Segmentum Tempestus', x:-150, y:450, n:'Death Guard homeworld. Destroyed.'},
+
+  // ── ULTIMA SEGMENTUM ─────────────────────────────────────────────────
+  'Kar Duniash': {k:'World', p:'Ultima Segmentum', x:120, y:-60, n:'Segmentum fortress of Ultima.'},
+  'Baal System': {k:'Star System', p:'Ultima Segmentum', x:350, y:120},
+  'Baal':        {k:'World', p:'Baal System', n:'Blood Angels homeworld. Death world.'},
+  'Baal Prime':  {k:'Moon', p:'Baal System'},
+  'Baal Secundus':{k:'Moon', p:'Baal System'},
+  'Realm of Ultramar': {k:'Sector', p:'Ultima Segmentum', n:'The Five Hundred Worlds. Eastern Fringe.'},
+  'Macragge':    {k:'World', p:'Realm of Ultramar', x:640, y:220, n:'Ultramarines homeworld and capital of Ultramar.'},
+  'Calth':       {k:'World', p:'Realm of Ultramar', x:655, y:245},
+  'Iax':         {k:'World', p:'Realm of Ultramar', x:625, y:200},
+  'Badab':       {k:'World', p:'Ultima Segmentum', x:700, y:330, n:'Theatre of the Badab War.'},
+  'Octarius':    {k:'Region', p:'Ultima Segmentum', x:500, y:-150, n:'Ork and Tyranid warzone.'},
+  'Attila':      {k:'World', p:'Ultima Segmentum', x:300, y:-200},
+  'Ophelia VII': {k:'World', p:'Ultima Segmentum', x:200, y:200, n:'Shrine world. Convent Sanctorum of the Adepta Sororitas.'},
+  'Convent Sanctorum': {k:'Fortress', p:'Ophelia VII'},
+  'San Leor':    {k:'World', p:'Ultima Segmentum', x:420, y:380, n:'Birthplace of the Daughters of the Emperor.'},
+  'The Maelstrom':{k:'The Warp', p:'Ultima Segmentum', x:150, y:180, n:'Warp rift. Haven of renegades.'},
+  'Eastern Fringe':{k:'Region', p:'Ultima Segmentum', x:800, y:250},
+  'Tau Empire':  {k:'Region', p:'Ultima Segmentum', x:860, y:180, n:'Eastern Fringe. Centred on T’au.'},
+  'Commorragh':  {k:'City', p:'The Webway', n:'The Dark City of the Drukhari.'},
+  'The Webway':  {k:'Webway', p:null, n:'Aeldari network outside realspace. No fixed position.'},
+
+  // ── fleets and vessels ───────────────────────────────────────────────
+  'Eternal Crusader': {k:'Ship', p:null, n:'Black Templars fortress-monastery. A ship: the Chapter keeps no homeworld.'},
+  'Phalanx':          {k:'Ship', p:null, n:'Imperial Fists mobile fortress-monastery.'},
+  'Eisenstein':       {k:'Ship', p:null, n:'Frigate of the Death Guard fleet; carried warning of the Heresy to Terra.'}
+}
+
+// Case-insensitive index, built once. Place names arrive from the Setting
+// field typed by hand, so "helsreach" has to find Helsreach.
+const GAZ_INDEX = (() => {
+  const m = {}
+  for(const n in GAZ) m[n.trim().toLowerCase()] = n
+  return m
+})()
+function gazFind(name){ return GAZ_INDEX[String(name||'').trim().toLowerCase()] || null }
+
+// Walk parents to the root. Returns broadest-first, matching how a lineage
+// is stored everywhere else in the archive.
+function gazPath(name){
+  const start = gazFind(name)
+  if(!start) return []
+  const out = []
+  let cur = start, guard = 0
+  while(cur && guard++ < 24){          // guard: a bad parent edit must not hang the app
+    out.unshift(cur)
+    cur = (GAZ[cur] || {}).p
+  }
+  return out
+}
+function gazPathString(name){ return gazPath(name).join(': ') }
+
+// The nearest ancestor that has coordinates: a hive city pins at its world,
+// a world at its system. Null when nothing in the chain is mappable, which
+// is right for the Webway and for a ship.
+function gazAnchor(name){
+  const path = gazPath(name)
+  for(let i = path.length - 1; i >= 0; i--){
+    const g = GAZ[path[i]]
+    if(g && typeof g.x === 'number') return {name: path[i], x: g.x, y: g.y}
+  }
+  return null
+}
+
+// Suggestions for a typed fragment. A prefix match outranks one buried
+// mid-name, and a shorter name outranks a longer one, so four letters of
+// "Baal" offers Baal before Baal Secundus.
+function gazSuggest(frag, limit){
+  const q = String(frag||'').trim().toLowerCase()
+  if(q.length < 2) return []
+  const hits = []
+  for(const n in GAZ){
+    const i = n.toLowerCase().indexOf(q)
+    if(i < 0) continue
+    hits.push({name:n, rank:(i === 0 ? 0 : 1), len:n.length})
+  }
+  hits.sort((a,b) => a.rank - b.rank || a.len - b.len || a.name.localeCompare(b.name))
+  return hits.slice(0, limit || 8).map(h => h.name)
+}
+
+// ════════════════════════════════════════════════════════════════════════
 //  PLACES — a setting is a path, and each place in it has a kind
 // ════════════════════════════════════════════════════════════════════════
 // Closed list on purpose. Free text fragments on typos the way the faction
@@ -6947,8 +7740,8 @@ function splitFaction(bookId){
 // by scale, so you read the colour for "how big is this" and the word for
 // "what is it". Sixteen distinct hues would be noise.
 const PLACE_KIND_GROUPS = {
-  void:    {label:'Void',      kinds:['Segmentum','Sector','Star System']},
-  world:   {label:'Worlds',    kinds:['World','Moon','Craftworld']},
+  void:    {label:'Void',      kinds:['Segmentum','Sector','Sub-sector','Star System']},
+  world:   {label:'Worlds',    kinds:['World','Hive World','Moon','Craftworld']},
   ground:  {label:'On world',  kinds:['Region','City','Hive City','Fortress']},
   vessel:  {label:'Vessels',   kinds:['Ship','Fleet','Space Station','Space Hulk']},
   other:   {label:'Elsewhere', kinds:['The Warp','Webway']}
@@ -7007,14 +7800,14 @@ function refreshFactionDisplay(bookId){
   const mSubject = document.getElementById('mSubject')
   if(mSubject){
     const h = factionHierarchy(bookId)
-    mSubject.textContent = h || '\u2014'
+    mSubject.textContent = h || '—'
   }
   const alsoEl = document.getElementById('mAlsoFeatures')
   if(alsoEl){
     const also = splitFaction(bookId).also
     alsoEl.innerHTML = also.length
       ? also.map(a => '<span class="also-pill">' + esc(a) + '</span>').join('')
-      : '<em style="color:var(--text-muted);font-style:italic;font-size:.82rem">\u2014</em>'
+      : '<em style="color:var(--text-muted);font-style:italic;font-size:.82rem">—</em>'
   }
 }
 
@@ -7039,7 +7832,7 @@ function renderCharacterTags(){
   if(view){
     view.innerHTML = characterList.length
       ? characterList.map(c => '<span class="char-pill">' + esc(c) + '</span>').join('')
-      : '<em style="color:var(--text-muted);font-style:italic;font-size:.82rem">\u2014</em>'
+      : '<em style="color:var(--text-muted);font-style:italic;font-size:.82rem">—</em>'
   }
   const wrap = document.getElementById('characterTagWrap')
   const input = document.getElementById('characterTagInput')
@@ -7131,8 +7924,8 @@ function loadSettingList(bookId){
 function renderSettingTags(){
   // a new "also set in" place needs its own picker straight away
   if(modalEditMode) setTimeout(renderPlaceKinds, 0)
-  const wrap = document.getElementById('settingTagWrap')
-  const input = document.getElementById('settingTagInput')
+  const wrap = document.getElementById('cartoExtraWrap')
+  const input = document.getElementById('cartoExtra')
   if(!wrap || !input) return
   wrap.querySelectorAll('.tag-pill').forEach(el => el.remove())
   settingList.forEach((s, i) => {
@@ -7142,15 +7935,7 @@ function renderSettingTags(){
       + '<button class="tag-pill-remove" onclick="removeSetting(' + i + ')" title="Remove">&#10005;</button>'
     wrap.insertBefore(pill, input)
   })
-}
-
-function settingTagKeydown(e){
-  const input = e.target
-  if(e.key === 'Enter'){
-    e.preventDefault(); commitPendingTag('settingTagInput')
-  } else if(e.key === 'Backspace' && !input.value && settingList.length){
-    settingList.pop(); renderSettingTags()
-  }
+  cartoRefreshPreview()
 }
 
 function removeSetting(i){ settingList.splice(i,1); renderSettingTags() }
@@ -7217,7 +8002,7 @@ function allSettingsFor(bookId){
   return out
 }
 
-Object.assign(window, {settingTagKeydown, removeSetting})
+Object.assign(window, {removeSetting})
 
 // Every character across the archive — powers the Browse By dropdown
 function allCharacters(){
@@ -7805,6 +8590,7 @@ Object.assign(window, {exportFullData, openImportPicker, handleImportFile, close
         <button class="content-tab active" id="tabSummary" onclick="switchContentTab('summary')">Summary</button>
         <button class="content-tab spoiler-tab" id="tabSpoiler" onclick="switchContentTab('spoiler')">Spoilers</button>
         <button class="content-tab" id="tabDP" onclick="switchContentTab('dp')">Personae</button>
+        <button class="content-tab" id="tabCarto" onclick="switchContentTab('carto')">Cartography</button>
         <button class="content-tab" id="tabAI" onclick="switchContentTab('ai')">Other Works</button>
       </div>
       <div class="modal-top-id"><span id="mTopCrumb"></span></div>
@@ -7973,6 +8759,46 @@ Object.assign(window, {exportFullData, openImportPicker, handleImportFile, close
           <div class="content-panel" id="panelDP">
             <div class="mfield-val summary dp-view" id="mDPView" style="flex:1;overflow-y:auto;padding-top:.6rem"></div>
           </div>
+          <!-- Cartography panel: everything about WHERE the story happens.
+               Lifted out of the dossier grid, which had room for one line. -->
+          <div class="content-panel" id="panelCarto" style="display:none">
+            <div style="padding-top:.6rem;flex:1;overflow-y:auto;padding-right:.4rem">
+
+              <div class="ow-sub modal-edit-field" style="margin-top:0;display:none">Primary setting</div>
+              <div class="carto-field modal-edit-field" style="display:none">
+                <input class="inscribe-input" id="cartoPrimary" autocomplete="off"
+                  placeholder="Type a place — Helsreach, Cadia, Macragge…"
+                  oninput="cartoLookup('cartoPrimary')" onkeydown="cartoKeydown(event,'cartoPrimary')"/>
+                <div class="carto-ac" id="cartoPrimaryAc" style="display:none"></div>
+                <div class="carto-resolved" id="cartoPrimaryPath"></div>
+              </div>
+
+              <div class="ow-sub modal-edit-field" style="display:none">Also set in</div>
+              <div class="carto-field modal-edit-field" style="display:none">
+                <div class="tag-input-wrap" id="cartoExtraWrap" style="min-height:34px"
+                     onclick="document.getElementById('cartoExtra').focus()">
+                  <input class="tag-input-field" id="cartoExtra" autocomplete="off"
+                    placeholder="Further worlds or locations, then Enter…"
+                    oninput="cartoLookup('cartoExtra')" onkeydown="cartoKeydown(event,'cartoExtra')"/>
+                </div>
+                <div class="carto-ac" id="cartoExtraAc" style="display:none"></div>
+              </div>
+
+              <div class="ow-sub modal-edit-field" style="display:none">Place kinds</div>
+              <div class="pk-rows modal-edit-field" id="cartoKindRows" style="display:none"></div>
+              <div class="pk-note modal-edit-field" style="display:none">Set once per place — every book that visits it shows the same badge.</div>
+
+              <div class="ow-sub" id="cartoPreviewHead" style="margin-top:0">Places</div>
+              <div class="carto-preview" id="cartoPreview"></div>
+
+              <div class="carto-help modal-edit-field" style="display:none">
+                Broadest container first, separated by colons. Picking a place from the
+                gazetteer fills the whole chain and its kind for you; anything not in the
+                gazetteer can still be typed by hand. One tier is a complete setting —
+                most of the galaxy has no recorded sub-sector.
+              </div>
+            </div>
+          </div>
           <!-- Appears In panel (view only) -->
           <div class="content-panel" id="panelAI" style="display:none">
             <div style="padding-top:.6rem;flex:1;overflow-y:auto">
@@ -8069,25 +8895,11 @@ Object.assign(window, {exportFullData, openImportPicker, handleImportFile, close
             <div class="mfield" style="flex:1;min-width:180px">
               <span class="mfield-label">Setting</span>
               <div class="mfield-val meta" id="mSetting" style="color:#90dcf0"></div>
-              <input class="inscribe-input modal-edit-field" id="mSettingEdit" style="display:none"
-                placeholder="Broadest first — e.g. Armageddon: Helsreach"
-                oninput="renderPlaceKinds()" list="settingSuggest"/>
-              <datalist id="settingSuggest"></datalist>
-              <div class="modal-edit-field" id="settingEditWrap" style="display:none;margin-top:.3rem">
-                <div class="tag-input-wrap" id="settingTagWrap" onclick="document.getElementById('settingTagInput').focus()" style="min-height:34px">
-                  <input class="tag-input-field" id="settingTagInput" placeholder="Also set in…"
-                    autocomplete="off" onkeydown="settingTagKeydown(event)" list="settingSuggest"/>
-                </div>
-                <div style="font-size:.7rem;color:var(--text-muted);font-style:italic;margin-top:.2rem">Further worlds or locations the story visits.</div>
-              </div>
-              <!-- One picker per distinct place named above, ancestors
-                   included. Writes to the shared place-kind map, not to this
-                   book, so a kind typed here shows on every book that names
-                   the same place. -->
-              <div class="modal-edit-field" id="placeKindWrap" style="display:none;margin-top:.5rem">
-                <span class="mfield-label">Place kinds</span>
-                <div class="pk-rows" id="placeKindRows"></div>
-                <div class="pk-note">Set once per place — every book that visits it shows the same badge.</div>
+              <!-- Read-only here. Editing happens on the Cartography tab,
+                   which has the room this needs. -->
+              <div class="modal-edit-field" style="display:none;font-size:.7rem;
+                   color:var(--text-muted);font-style:italic;margin-top:.3rem">
+                Edited on the <b style="font-style:normal;color:var(--gold)">Cartography</b> tab.
               </div>
             </div>
           <div class="mfield">
@@ -8470,6 +9282,52 @@ Object.assign(window, {exportFullData, openImportPicker, handleImportFile, close
           be changed, including the title.
         </div>
 
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ DEPARTMENTO CARTOGRAPHICAE ═══════════════════════════════════ -->
+<!-- Original vector galaxy. The reference maps are a fan cartographer's
+     work over a telescope photograph with GW's icon set; this is drawn from
+     scratch so it can be redistributed and, more usefully, so every mark on
+     it comes from the gazetteer rather than from pixels. -->
+<div class="modal-overlay" id="cartoModal" style="display:none" onclick="closeCartoBg(event)">
+  <div class="hier-panel carto-panel" onclick="event.stopPropagation()">
+    <div class="hier-head">
+      <div style="display:flex;align-items:flex-start;gap:1rem">
+        <div style="flex:1;min-width:0">
+          <div class="hier-eyebrow">Sanctum Librorum &middot; Departmento Cartographicae</div>
+          <div class="hier-title">The Milky Way Galaxy</div>
+          <div class="hier-apex" id="cartoApex">Schematic. Segmenta radiate from Terra; world positions are approximate.</div>
+        </div>
+        <button class="modal-close-btn mtxt" onclick="closeCarto()" title="Close" style="flex-shrink:0">Close</button>
+      </div>
+    </div>
+    <div class="carto-body">
+      <div class="carto-stage" id="cartoStage">
+        <svg id="cartoSvg" viewBox="-1100 -860 2200 1720" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="carto-pop" id="cartoPop"></div>
+        <div class="carto-zoom">
+          <button onclick="cartoZoom(0.8)" title="Zoom in">+</button>
+          <button onclick="cartoZoom(1.25)" title="Zoom out">&minus;</button>
+          <button onclick="cartoReset()" title="Reset view">&#9678;</button>
+        </div>
+      </div>
+      <div class="carto-side">
+        <h4>Layers</h4>
+        <label class="carto-lyr"><input type="checkbox" id="lyrGalaxy" checked onchange="cartoDraw()"> Galaxy</label>
+        <label class="carto-lyr"><input type="checkbox" id="lyrSegmenta" checked onchange="cartoDraw()"> Segmenta</label>
+        <label class="carto-lyr"><input type="checkbox" id="lyrRift" checked onchange="cartoDraw()"> Great Rift</label>
+        <label class="carto-lyr"><input type="checkbox" id="lyrGrid" onchange="cartoDraw()"> Grid</label>
+        <label class="carto-lyr"><input type="checkbox" id="lyrPlaces" onchange="cartoDraw()"> All places</label>
+        <label class="carto-lyr"><input type="checkbox" id="lyrTomes" checked onchange="cartoDraw()"> Tomes</label>
+        <h4>Find a place</h4>
+        <input class="inscribe-input carto-find" id="cartoFind" autocomplete="off"
+               placeholder="Helsreach, Cadia&hellip;" oninput="cartoFindGo()"/>
+        <div class="carto-hits" id="cartoHits"></div>
+        <h4>Reading the map</h4>
+        <div class="carto-note" id="cartoLegend"></div>
       </div>
     </div>
   </div>
