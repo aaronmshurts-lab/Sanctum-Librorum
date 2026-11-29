@@ -1115,6 +1115,9 @@
     .carto-key .ck-group:first-child{margin-top:0}
     .carto-key .ck-row{display:flex;align-items:center;gap:.45rem;font-size:.8rem;color:#cdc9c5}
     .carto-key .ck-row svg{flex-shrink:0}
+    .carto-key .ck-note{font-size:.68rem;color:var(--text-muted);font-style:italic;
+      line-height:1.5;margin-top:.5rem}
+    .carto-pop .cp-alleg{white-space:nowrap}
     .carto-stage svg{display:block;width:100%;height:100%;cursor:grab}
     .carto-stage svg.dragging{cursor:grabbing}
     .carto-stage.naming svg{cursor:crosshair}
@@ -5401,7 +5404,44 @@ function cartoBookPins(){
 // the same five families the Setting badges use — one vocabulary, not two.
 const KIND_COLOUR = {void:'#8fb4e8', world:'#86d6a4', ground:'#e3b86c',
                      vessel:'#c0a6e8', other:'#e8939f'}
+
+// ── ALLEGIANCE ──────────────────────────────────────────────────────────
+// Who holds the place, which is a different question from what the place
+// is. A hive world and a forge world are both Imperium; Octarius is a world
+// like any other and belongs to nobody. Every chart worth the name colours
+// by this, so the map can be read either way.
+const ALLEGIANCE = {
+  'Imperium':  '#d9d4c6',
+  'Chaos':     '#b03030',
+  'Ork':       '#5f9e3c',
+  'Necron':    '#35e07a',
+  "T'au":      '#e0a93c',
+  'Aeldari':   '#e8d84a',
+  'Drukhari':  '#7a3fa8',
+  'Tyranid':   '#c764d8',
+  'Votann':    '#6fb3c8',
+  'Contested': '#e07a4a',
+  'Unaligned': '#9aa3b5'
+}
+// Nearly everything in the gazetteer is Imperial, so only the exceptions
+// are listed. An entry's own `a` field wins over this.
+const ALLEGIANCE_DEFAULT = {
+  'Eye of Terror':'Chaos', 'The Maelstrom':'Chaos', 'Barbarus':'Chaos',
+  'Caliban':'Unaligned', 'Octarius':'Contested', 'Eastern Fringe':'Unaligned',
+  'Tau Empire':"T'au", 'Commorragh':'Drukhari', 'The Webway':'Aeldari'
+}
+function allegianceOf(name){
+  const g = GAZ[name] || {}
+  return g.a || ALLEGIANCE_DEFAULT[name] || 'Imperium'
+}
+
+// Which axis the chart is currently coloured by.
+function cartoColourBy(){
+  const e = document.getElementById('cartoColourBy')
+  return e ? e.value : 'kind'
+}
 function placeColour(name){
+  if(cartoColourBy() === 'allegiance') return ALLEGIANCE[allegianceOf(name)] || '#9aa3b5'
   const k = (GAZ[name] || {}).k
   return KIND_COLOUR[PLACE_KIND_GROUP[k]] || '#cfd8ef'
 }
@@ -5528,6 +5568,18 @@ function chapMark(x, y){
 // written out by hand, so adding a kind adds a legend row automatically.
 function cartoKeyHtml(){
   let out = ''
+  if(cartoColourBy() === 'allegiance'){
+    // Shape still means kind, so the key says so rather than implying the
+    // marks changed when only their colour did.
+    out += '<div class="ck-group">Held by</div>'
+    for(const a in ALLEGIANCE){
+      out += '<div class="ck-row"><svg viewBox="-11 -11 22 22" width="17" height="17">'
+           + '<circle cx="0" cy="0" r="7" fill="' + ALLEGIANCE[a] + '"/></svg>'
+           + '<span>' + esc(a) + '</span></div>'
+    }
+    out += '<div class="ck-note">Shape still shows what the place is.</div>'
+    return out
+  }
   for(const g in PLACE_KIND_GROUPS){
     const col = KIND_COLOUR[g] || '#cfd8ef'
     out += '<div class="ck-group">' + esc(PLACE_KIND_GROUPS[g].label) + '</div>'
@@ -5542,7 +5594,8 @@ function cartoKeyHtml(){
 
 function cartoLegendText(){
   const key = document.getElementById('cartoKey')
-  if(key && !key.dataset.built){ key.innerHTML = cartoKeyHtml(); key.dataset.built = '1' }
+  const axis = cartoColourBy()
+  if(key && key.dataset.built !== axis){ key.innerHTML = cartoKeyHtml(); key.dataset.built = axis }
   const el = document.getElementById('cartoLegend')
   if(!el) return
   const at = cartoBookPins()
@@ -5565,8 +5618,11 @@ function cartoPopShow(place, clientX, clientY){
   const at = cartoBookPins()[place]
   if(!at) return
   const g = GAZ[place] || {}
+  const alleg = allegianceOf(place)
   pop.innerHTML = '<h5>' + esc(place) + '</h5>'
-    + '<div class="cp-path">' + esc(gazPathString(place)) + '</div>'
+    + '<div class="cp-path">' + esc(gazPathString(place))
+    + ' <span class="cp-alleg" style="color:' + (ALLEGIANCE[alleg] || '#9aa3b5') + '">· '
+    + esc(alleg) + '</span></div>'
     + (g.n ? '<div class="cp-note">' + esc(g.n) + '</div>' : '')
     + '<ul>' + at.books
         .slice().sort((a,b) => (a.year||0) - (b.year||0) || a.title.localeCompare(b.title))
@@ -5769,6 +5825,12 @@ function gazFormHtml(name, pt){
     + '<div class="gz-row"><label>Kind</label>'
     +   '<select class="inscribe-select" id="gzKind"><option value="">— not set —</option>'
     +   kinds + '</select></div>'
+    + '<div class="gz-row"><label>Held by</label>'
+    +   '<select class="inscribe-select" id="gzAlleg">'
+    +   Object.keys(ALLEGIANCE).map(a =>
+          '<option value="' + esc(a) + '"' + (a === allegianceOf(name) ? ' selected' : '')
+          + '>' + esc(a) + '</option>').join('')
+    +   '</select></div>'
     + '<div class="gz-row"><label>Within</label>'
     +   '<input class="inscribe-input" id="gzParent" autocomplete="off" value="'
     +   esc(g.p || '') + '" placeholder="Parent place — leave empty for none"'
@@ -5849,7 +5911,9 @@ async function gazSaveForm(){
     delete gazUser[old]
     if(GAZ_BUILTIN[old]) gazUser[old] = {del: true}
   }
+  const alleg = (document.getElementById('gzAlleg') || {}).value || 'Imperium'
   gazUser[name] = {k: kind || 'World', p: parent ? gazFind(parent) : null,
+                   a: alleg,
                    x: Math.round(gazEditing.x), y: Math.round(gazEditing.y),
                    n: note || undefined}
   gazRebuild()
@@ -9819,6 +9883,13 @@ Object.assign(window, {exportFullData, openImportPicker, handleImportFile, close
         <label class="carto-lyr"><input type="checkbox" id="lyrPlaces" onchange="cartoDraw()"> All places</label>
         <label class="carto-lyr"><input type="checkbox" id="lyrTomes" checked onchange="cartoDraw()"> Tomes</label>
         <h4>Chart</h4>
+        <label class="carto-lyr" style="display:block">Colour places by
+          <select class="inscribe-select" id="cartoColourBy" onchange="cartoDraw()"
+                  style="width:100%;margin-top:.25rem">
+            <option value="kind">What it is</option>
+            <option value="allegiance">Who holds it</option>
+          </select>
+        </label>
         <label class="carto-lyr"><input type="checkbox" id="lyrEdit" onchange="cartoEditToggled()"> Name places</label>
         <div class="carto-note" id="cartoEditNote" style="display:none;margin-top:.3rem">
           Click empty space to name a world there. Click a place to rename it.
