@@ -5262,7 +5262,7 @@ function cartoGalaxy(){
     const x = Math.cos(th) * rr * CARTO.a, y = Math.sin(th) * rr * CARTO.b
     neb += '<ellipse cx="' + x.toFixed(0) + '" cy="' + y.toFixed(0) + '" rx="'
         + (55 + rnd() * 110).toFixed(0) + '" ry="' + (40 + rnd() * 80).toFixed(0)
-        + '" fill="#8e1430" opacity="' + (0.1 + rnd() * 0.2).toFixed(2) + '"/>'
+        + '" fill="#5c2432" opacity="' + (0.09 + rnd() * 0.16).toFixed(2) + '"/>'
   }
   for(let i = 0; i < 2600; i++){
     const th = rnd() * Math.PI * 2, rr = Math.pow(rnd(), 0.55)
@@ -5317,23 +5317,22 @@ function cartoRift(){
   let pockets = '', labels = ''
   WARP_POCKETS.forEach(([n, x, y, r]) => {
     pockets += '<circle cx="' + x + '" cy="' + y + '" r="' + (r * 0.6).toFixed(0)
-            +  '" fill="#b41f6a" opacity=".4"/>'
+            +  '" fill="#5e0d36" opacity=".52"/>'
             +  '<circle cx="' + x + '" cy="' + y + '" r="' + (r * 0.34).toFixed(0)
-            +  '" fill="#ff8fd2" opacity=".3"/>'
+            +  '" fill="#8c1750" opacity=".4"/>'
     if(n) labels += '<text x="' + x + '" y="' + (y - r * 0.6 - 12) + '" text-anchor="middle"'
-            +  ' fill="#ff9ed8" opacity=".9" font-family="Cinzel,serif" font-size="21"'
+            +  ' fill="#c47a9e" opacity=".92" font-family="Cinzel,serif" font-size="21"'
             +  ' letter-spacing="1">' + esc(n) + '</text>'
   })
   return '<g id="lRift" clip-path="url(#galClip)">'
     + '<g filter="url(#fCloud)">'
-    +   '<path d="' + RIFT_PATH + '" fill="none" stroke="#b41f6a" stroke-width="54" opacity=".4" stroke-linecap="round"/>'
+    +   '<path d="' + RIFT_PATH + '" fill="none" stroke="#5e0d36" stroke-width="54" opacity=".52" stroke-linecap="round"/>'
     +   pockets
     + '</g>'
-    + '<path d="' + RIFT_PATH + '" fill="none" stroke="#ff8fd2" stroke-width="15" opacity=".28"'
+    + '<path d="' + RIFT_PATH + '" fill="none" stroke="#8c1750" stroke-width="15" opacity=".34"'
     +   ' stroke-linecap="round" filter="url(#fCloud)"/>'
-    + '<path d="' + RIFT_PATH + '" fill="none" stroke="#ffd0ee" stroke-width="3" opacity=".55" stroke-linecap="round"/>'
     + labels
-    + '<text x="330" y="-30" text-anchor="middle" fill="#ff9ed8" opacity=".95"'
+    + '<text x="330" y="-30" text-anchor="middle" fill="#b8688f" opacity=".95"'
     +   ' font-family="Cinzel,serif" font-size="40" letter-spacing="4"'
     +   ' transform="rotate(24 330 -30)">Cicatrix Maledictum</text>'
     + '<text x="-560" y="470" fill="#dfe6f5" opacity=".16" font-family="Cinzel,serif"'
