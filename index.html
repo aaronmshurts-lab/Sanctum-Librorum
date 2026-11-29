@@ -2645,6 +2645,26 @@ function applyCover(wrap,url){
 // ════════════════════════════════════════════════════════════
 //  FILTERING
 // ════════════════════════════════════════════════════════════
+
+// Does this book belong to the Tome Classification currently selected?
+// One definition, used by the grid and by the stats row, so the headline
+// numbers can never disagree with the shelf underneath them. A book counts
+// through its primary type, through an extra type in type_list, or — for
+// Limited Edition only — because you own that binding.
+function matchesActiveType(b){
+  if(activeType === 'all') return true
+  if(activeType === 'Series') return SERIES_SUBJECTS.has(b.subject)
+  let extraTypes = []
+  try{
+    const p = JSON.parse((globalBooks[b.id]||{}).type_list || '')
+    if(Array.isArray(p)) extraTypes = p
+  }catch(e){}
+  return b.type === activeType
+      || extraTypes.includes(activeType)
+      || (activeType === 'Limited Edition'
+          && ((userBooks[b.id]||{}).bindings||[]).includes('Limited Edition'))
+}
+
 function getFiltered(){
   return BOOKS.filter(b=>{
     const ub=userBooks[b.id]||{}
@@ -2652,18 +2672,7 @@ function getFiltered(){
     if(activeFilter==='read'      && !ub.read)                           return false
     if(activeFilter==='wishlist'  && !ub.wishlisted)                     return false
     if(activeFilter==='untracked' && (ub.owned||ub.read||ub.wishlisted)) return false
-    if(activeType==='Series'      && !SERIES_SUBJECTS.has(b.subject))   return false
-    if(activeType!=='all' && activeType!=='Series'){
-      const tl = (globalBooks[b.id]||{}).type_list || ''
-      let extraTypes = []
-      try{ const p=JSON.parse(tl); if(Array.isArray(p)) extraTypes=p }catch(e){}
-      const primaryMatch = b.type === activeType
-      const extraMatch   = extraTypes.includes(activeType)
-      // For Limited Edition: also match if user has that binding
-      const bindingMatch = activeType === 'Limited Edition'
-        && ((userBooks[b.id]||{}).bindings||[]).includes('Limited Edition')
-      if(!primaryMatch && !extraMatch && !bindingMatch) return false
-    }
+    if(!matchesActiveType(b)) return false
     if(activeSubject!=='all'){
       const gbf = globalBooks[b.id] || {}
       if(activeBrowseBy === 'author'){
@@ -2749,6 +2758,7 @@ function setType(t){
   document.querySelectorAll('[data-type]').forEach(el=>el.classList.toggle('active',el.dataset.type===t))
   activeSubject='all'
   populateSubjects()
+  updateStats()      // the five headline numbers are scoped to this filter
   renderGrid()
 }
 
@@ -3138,16 +3148,27 @@ function updateCard(id){
 }
 
 function updateStats(){
-  const vals=Object.values(userBooks)
   const el = id => document.getElementById(id)
-  if(el('sTotal'))  el('sTotal').textContent  = BOOKS.length.toLocaleString()
-  if(el('sOwned'))  el('sOwned').textContent  = vals.filter(b=>b.owned).length
-  if(el('sRead'))   el('sRead').textContent   = vals.filter(b=>b.read).length
-  if(el('sWish'))   el('sWish').textContent   = vals.filter(b=>b.wishlisted).length
-  if(el('sUntracked')) el('sUntracked').textContent = BOOKS.filter(b=>{
-    const u = userBooks[b.id]
-    return !u || (!u.owned && !u.read && !u.wishlisted)
-  }).length.toLocaleString()
+  // Scoped to the Tome Classification and nothing else — not the search box,
+  // not the faction, not the status filter. These five are a summary of that
+  // slice of the library; "Showing N of M" underneath already answers what
+  // the current search turned up.
+  //
+  // Owned/Read/Wishlist used to count rows in userBooks directly, which
+  // counted a tracking row whose book is no longer in BOOKS and could not be
+  // narrowed by type at all. They count books now, so the five always add up
+  // against the same pool.
+  const pool = BOOKS.filter(matchesActiveType)
+  const u = b => userBooks[b.id] || {}
+  const n = x => x.toLocaleString()
+  if(el('sTotal'))  el('sTotal').textContent  = n(pool.length)
+  if(el('sOwned'))  el('sOwned').textContent  = n(pool.filter(b=>u(b).owned).length)
+  if(el('sRead'))   el('sRead').textContent   = n(pool.filter(b=>u(b).read).length)
+  if(el('sWish'))   el('sWish').textContent   = n(pool.filter(b=>u(b).wishlisted).length)
+  if(el('sUntracked')) el('sUntracked').textContent = n(pool.filter(b=>{
+    const t = u(b)
+    return !t.owned && !t.read && !t.wishlisted
+  }).length)
   if(el('sNovels')) el('sNovels').textContent = BOOKS.filter(b=>b.type==='Novel').length
   if(el('sAudio'))  el('sAudio').textContent  = BOOKS.filter(b=>b.type==='Audio Drama').length
 }
