@@ -296,11 +296,13 @@
       padding:.8rem 1rem .8rem 1.2rem;border-bottom:1px solid var(--border);gap:1rem;flex-wrap:wrap}
     .modal-status-row{display:flex;gap:.4rem}
     .modal-ctrl{display:flex;gap:.35rem;margin-left:auto}
-    .modal-edit-btn,.modal-close-btn{width:30px;height:30px;border-radius:2px;border:1px solid #3a3650;
+    .modal-edit-btn,.modal-close-btn,
+    .modal-top .content-tabs .content-tab{width:30px;height:30px;border-radius:2px;border:1px solid #3a3650;
       background:none;color:#cdc9c5;font-size:.85rem;cursor:pointer;display:flex;align-items:center;
       justify-content:center;transition:all .15s}
     /* Text labels read better than glyphs in the Dossier's top bar. */
-    .modal-edit-btn.mtxt,.modal-close-btn.mtxt{width:auto;height:auto;padding:.3rem .7rem;
+    .modal-edit-btn.mtxt,.modal-close-btn.mtxt,
+    .modal-top .content-tabs .content-tab{width:auto;height:auto;padding:.3rem .7rem;
       font-family:'Cinzel',serif;font-size:.58rem;letter-spacing:.12em;text-transform:uppercase}
     .modal-edit-btn:hover{border-color:var(--gold);color:var(--gold-bright)}
     .modal-edit-btn.active{background:var(--gold-dim);border-color:var(--gold);color:var(--gold-bright)}
@@ -397,17 +399,26 @@
     .cover-gal-def:hover{background:rgba(232,201,106,.1);color:var(--gold-bright)}
     .cover-gal-def:disabled{opacity:.4;cursor:default;border-color:var(--border);color:var(--text-muted)}
 
-    /* The four panels are picked from the rail, not from a strip at the foot of
-       a column you had to scroll to reach. 2x2 so all four stay above the fold
-       whatever the book's summary length. */
-    .modal-rail .content-tabs{display:grid;grid-template-columns:1fr 1fr;gap:.35rem;
-      border-bottom:none;border-top:1px solid var(--border);padding-top:.55rem;
-      margin-top:.35rem;flex-shrink:0}
-    .modal-rail .content-tabs .content-tab{display:flex;align-items:center;justify-content:center;
-      text-align:center;border:1px solid #2a2640;border-radius:2px;min-height:40px;
-      padding:.35rem .25rem;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
-    .modal-rail .content-tabs .content-tab.active{border-color:var(--border-gold);
+    /* The four panels are picked from the top bar, opposite the Edit/Delete/
+       Copy/Close row. Geometry is not restated here — these tabs are listed
+       in the two .modal-edit-btn rules above, so they share one declaration
+       and cannot drift out of alignment with the controls opposite. Only the
+       colours differ, below. The tabs carry no glyph: an emoji's em box is
+       taller than Cinzel's, which made them 2px taller than every button
+       beside them. */
+    .modal-top .content-tabs{display:flex;gap:.35rem;border-bottom:none;
+      flex-wrap:wrap;flex-shrink:0;margin:0}
+    .modal-top .content-tabs .content-tab{white-space:nowrap;margin-bottom:0;
+      background:none;color:#cdc9c5}
+    .modal-top .content-tabs .content-tab.active{border-color:var(--border-gold);
       background:rgba(232,201,106,.09);color:var(--gold-bright)}
+    .modal-top .content-tabs .content-tab.spoiler-tab.active{border-color:rgba(200,80,80,.5);
+      background:rgba(200,80,80,.1);color:#f09090}
+    .modal-top .content-tabs .content-tab:hover:not(.active){border-color:var(--gold);
+      color:var(--gold-bright)}
+    /* the crumb yields first when the bar runs out of room */
+    .modal-top-id{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;
+      white-space:nowrap}
 
     /* Off the Summary tab, the data block steps aside and the panel takes
        the whole column. */
@@ -506,8 +517,12 @@
 
     .dossier-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
       gap:.7rem 1.4rem;border-top:1px solid var(--border);padding-top:.75rem;
-      padding-bottom:.2rem;flex-shrink:0}
-    .dossier-grid > div{margin-top:0}
+      padding-bottom:.2rem;flex-shrink:0;
+      /* start, not the default stretch: a tall field no longer drags its
+         neighbour's label down to meet it. The row gap already does the
+         spacing, so no grid child carries a top margin of its own. */
+      align-items:start}
+    .dossier-grid > *{margin-top:0}
     .dossier-grid .timeline-section{margin-top:0}
     /* rows that were side-by-side pairs flatten into the grid */
     /* Flatten every wrapper so the pairing is designed, not incidental:
@@ -517,6 +532,13 @@
     .dossier-grid > #mTimelineSection{display:flex;flex-direction:column;gap:.25rem}
     .dossier-grid > div[style*="flex-wrap:wrap"] > .mfield,
     .dossier-grid > .timeline-section > .mfield{min-width:0}
+
+    /* applyEditMode shows a field by clearing its inline display, which drops
+       a div back to block — so these two rows declared gap and align-items
+       that never applied, and Pub # fell under Series. Declare the flex here,
+       where clearing the inline style reveals it rather than discarding it. */
+    #seriesEditRow{display:flex;gap:.5rem;align-items:flex-start}
+    #timelineEditRow{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap}
 
     /* Edit mode: inputs are taller than text, so let the panel grow first. */
     .modal-panel.editing{max-height:94vh}
@@ -3061,22 +3083,33 @@ function renderCard(b){
   }
   // Gold top line & italic sub-line swap based on the active Browse By dimension
   const factionDisp = factionCardLine(b.id)
-  let topLine, subLine
+  // the untrimmed lineage, for the hover title
+  const factionFull = factionHierarchy(b.id)
+  let topLine, subLine, topIsFaction
   if(activeBrowseBy === 'series'){
     // Series takes the gold; faction hierarchy drops to the italic line
     topLine = seriesWithNums || esc(factionDisp)
     subLine = seriesWithNums ? esc(factionDisp) : ''
+    topIsFaction = !seriesWithNums && !!factionDisp
   } else {
     // Default: faction hierarchy in gold, series with numbers in italics
     topLine = factionDisp ? esc(factionDisp) : seriesWithNums
     subLine = seriesWithNums
+    topIsFaction = !!factionDisp
   }
   return '<div class="card card-plate" id="card-' + esc(b.id) + '" onclick="OC(' + idx + ')">'
     + '<div class="' + thumbCls + '">'
     +   coverHtml
     +   (b._isCustom ? '<span class="plate-custom" title="Inscribed tome">&#10022;</span>' : '')
     + '</div>'
-    + '<div class="plate-faction"' + (topLine ? ' title="' + esc(topLine.replace(/<[^>]*>/g,'')) + '"' : '') + '>'
+    + '<div class="plate-faction"'
+    +   (function(){
+          // Hovering shows the whole lineage, roots and all — the line itself
+          // only ever shows the last two tiers.
+          const t = topIsFaction ? factionFull
+                 : (topLine ? topLine.replace(/<[^>]*>/g,'') : '')
+          return t ? ' title="' + esc(t) + '"' : ''
+        }()) + '>'
     +   (topLine || '') + '</div>'
     + '<div class="c-title">' + esc(b.title) + '</div>'
     + '<div class="plate-rule"></div>'
@@ -6772,13 +6805,17 @@ function factionHierarchy(bookId){
   return splitFaction(bookId).tiers.join(': ')
 }
 
-// Cards get root + leaf only. At thumbnail width the broad bucket and the
-// specific chapter are what you need; the middle tier is the least useful of
-// the three. Identical output to factionHierarchy() for 1 or 2 tiers, so every
-// book already in the archive looks exactly as it does today.
+// Cards get the LAST TWO tiers. At thumbnail width the broad root is the
+// least informative part of a lineage — every Space Marine book opens with
+// "Adeptus Astartes", every Munitorum one with "Adeptus Administratum" — so
+// dropping it buys room for the parent that actually distinguishes the
+// chapter: "Ultramarines: Scythes of the Emperor", not "Adeptus Astartes:
+// Scythes of the Emperor". The full lineage is still on the hover title.
+// Identical output to factionHierarchy() for 1 or 2 tiers, so every book
+// already in the archive looks exactly as it does today.
 function factionCardLine(bookId){
   const t = splitFaction(bookId).tiers
-  return t.length > 2 ? (t[0] + ': ' + t[t.length - 1]) : t.join(': ')
+  return t.length > 2 ? t.slice(-2).join(': ') : t.join(': ')
 }
 
 // Every faction a book touches — used by filters and search
@@ -7549,6 +7586,12 @@ Object.assign(window, {exportFullData, openImportPicker, handleImportFile, close
 
     <!-- top bar: controls only; status moved to the rail -->
     <div class="modal-top">
+      <div class="content-tabs" id="contentTabs">
+        <button class="content-tab active" id="tabSummary" onclick="switchContentTab('summary')">Summary</button>
+        <button class="content-tab spoiler-tab" id="tabSpoiler" onclick="switchContentTab('spoiler')">Spoilers</button>
+        <button class="content-tab" id="tabDP" onclick="switchContentTab('dp')">Personae</button>
+        <button class="content-tab" id="tabAI" onclick="switchContentTab('ai')">Other Works</button>
+      </div>
       <div class="modal-top-id"><span id="mTopCrumb"></span></div>
       <div class="modal-ctrl">
         <button class="modal-edit-btn mtxt" id="modalEditBtn" title="Edit" onclick="toggleEditMode()">Edit</button>
@@ -7619,12 +7662,6 @@ Object.assign(window, {exportFullData, openImportPicker, handleImportFile, close
         <span class="rating-count" id="avgRatingCount"></span>
       </div>
     </div>
-            <div class="content-tabs" id="contentTabs">
-              <button class="content-tab active" id="tabSummary" onclick="switchContentTab('summary')">&#128214; Summary</button>
-              <button class="content-tab spoiler-tab" id="tabSpoiler" onclick="switchContentTab('spoiler')">&#9888; Spoilers</button>
-              <button class="content-tab" id="tabDP" onclick="switchContentTab('dp')">&#9876; Personae</button>
-              <button class="content-tab" id="tabAI" onclick="switchContentTab('ai')">&#9654; Other Works</button>
-            </div>
       </div>
 
       <!-- MAIN: the work itself -->
@@ -7863,7 +7900,7 @@ Object.assign(window, {exportFullData, openImportPicker, handleImportFile, close
             Imperial dating: 203.M31 is the 203rd year of the 31st millennium. Tick <em>circa</em> when the exact year is uncertain.
           </div>
         </div>
-          <div class="mfield" style="margin-top:.7rem">
+          <div class="mfield">
             <span class="mfield-label">Main Characters</span>
             <div id="mCharacters" class="also-wrap"></div>
             <div class="modal-edit-field" id="characterEditWrap" style="display:none;margin-top:.3rem">
@@ -7912,10 +7949,10 @@ Object.assign(window, {exportFullData, openImportPicker, handleImportFile, close
             </div>
             <!-- Edit row: series input + book# input inline -->
             <div class="modal-edit-field" style="display:none;gap:.5rem;align-items:center" id="seriesEditRow">
-              <input class="inscribe-input" id="mSubjectEdit" style="flex:1" placeholder="Series"/>
+              <input class="inscribe-input" id="mSubjectEdit" style="flex:1 1 auto;min-width:0" placeholder="Series"/>
               <input class="inscribe-input" id="mBookNoEdit"
                 type="text" inputmode="decimal" pattern="[0-9]*\.?[0-9]{0,2}"
-                style="width:60px;text-align:center;flex-shrink:0"
+                style="width:74px;text-align:center;flex-shrink:0;padding-left:.4rem;padding-right:.4rem"
                 placeholder="Pub #"/>
             </div>
             <!-- Extra series: listed below primary, no book# -->
