@@ -5516,6 +5516,7 @@ const KIND_MARK = {
   'City':          'M-7,7 V-2 L0,-7 L7,-2 V7 Z',
   'Hive City':     'M-8,8 V-1 L-4,-5 V8 M-2,8 V-6 L2,-9 V8 M4,8 V-3 L8,-6 V8',
   'Fortress':      'M-8,8 V-4 H-5 V-7 H-2 V-4 H2 V-7 H5 V-4 H8 V8 Z',
+  'Site':          'M-4,8 V-8 M-4,-8 L5,-5 L-4,-2 Z',
   'Ship':          'M-9,-2 L9,-2 L5,5 L-5,5 Z M0,-2 V-9',
   'Fleet':         'M-9,1 L-1,1 L-3,5 L-7,5 Z M1,-4 L9,-4 L7,0 L3,0 Z',
   'Space Station': 'M-8,0 H8 M0,-8 V8 M-4,-4 a5.7,5.7 0 1,0 8,8 a5.7,5.7 0 1,0 -8,-8 Z',
@@ -8407,7 +8408,10 @@ function gazSuggest(frag, limit){
 const PLACE_KIND_GROUPS = {
   void:    {label:'Void',      kinds:['Segmentum','Sector','Sub-sector','Star System']},
   world:   {label:'Worlds',    kinds:['World','Hive World','Moon','Craftworld']},
-  ground:  {label:'On world',  kinds:['Region','City','Hive City','Fortress']},
+  // 'Site' is the catch-all for a named spot too small or too specific to be
+  // a city: a church, a shrine, a manufactorum, a spaceport, a battlefield.
+  // Last in the family because it is the narrowest thing on a world.
+  ground:  {label:'On world',  kinds:['Region','City','Hive City','Fortress','Site']},
   vessel:  {label:'Vessels',   kinds:['Ship','Fleet','Space Station','Space Hulk']},
   other:   {label:'Elsewhere', kinds:['The Warp','Webway']}
 }
