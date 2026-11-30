@@ -1079,12 +1079,16 @@
        box equals the viewport, so getBoundingClientRect coords land correctly.
        Width/top/left are set by positionAcList(). */
     .tag-autocomplete{position:fixed;z-index:600;background:var(--surface);
-      border:1px solid var(--border-gold);max-height:165px;
+      border:1px solid var(--border-gold);max-height:320px;
       overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,.5)}
     .tag-ac-item{padding:.3rem .7rem;cursor:pointer;font-size:.82rem;
       color:#ddd8d2;border-bottom:1px solid var(--border);display:flex;
       flex-direction:column;gap:0;transition:background .1s;line-height:1.25}
     .tag-ac-item:last-child{border-bottom:none}
+    /* Not a .tag-ac-item: the arrow keys must not land on it. */
+    .tag-ac-more{padding:.3rem .7rem;font-size:.7rem;font-style:italic;
+      color:var(--text-muted);background:rgba(0,0,0,.25);
+      border-top:1px solid var(--border);position:sticky;bottom:0}
     .tag-ac-item:hover,.tag-ac-item.focused{background:var(--card-hover)}
     .tag-ac-title{font-family:'Cinzel',serif;font-size:.72rem;color:var(--gold-bright)}
     .tag-ac-meta{font-size:.75rem;color:var(--text-muted);font-style:italic}
@@ -6420,31 +6424,69 @@ function focusTagInput(){
 function tagAutocomplete(query){
   acFocusIdx = -1
   const ac = document.getElementById('containedAcList')
+  // Bound before any early return, so the free-text row works even when the
+  // very first query matches nothing.
+  if(ac && !ac.dataset.bound){
+    ac.addEventListener('click', e => {
+      const row = e.target.closest('.tag-ac-item')
+      if(row) selectTag(row.dataset.id, row.dataset.title)
+    })
+    ac.dataset.bound = '1'
+  }
   if(!query || query.length < 2){ ac.style.display='none'; setAcPush(false); return }
 
   const q = query.toLowerCase()
   const already = new Set(containedTags.map(t=>t.id))
-  const matches = BOOKS
-    .filter(b => !already.has(b.id) && b.title.toLowerCase().includes(q))
-    .slice(0, 12)
+
+  // A plain includes() filter treated "Blood" in 'The Blood Oath' and in
+  // 'Oathbound of the Bloodied Rose' as equally good, then kept whichever 12
+  // happened to come first in BOOKS. The one you were after could be ranked
+  // 30th on nothing but array order. Rank before capping: a title that
+  // STARTS with what you typed beats one where the word starts mid-title,
+  // which beats a match buried inside another word; shorter titles break
+  // ties, because a short title containing your word is usually the one.
+  const scored = []
+  for(const b of BOOKS){
+    if(already.has(b.id)) continue
+    const t = b.title.toLowerCase()
+    const i = t.indexOf(q)
+    if(i < 0) continue
+    const rank = i === 0 ? 0 : /[\s:,.'"(\[\]‘’“”-]/.test(t[i-1]) ? 1 : 2
+    scored.push({b, rank, len: t.length})
+  }
+  scored.sort((x, y) => x.rank - y.rank || x.len - y.len
+                      || x.b.title.localeCompare(y.b.title))
+
+  const CAP = 25
+  const matches = scored.slice(0, CAP).map(s => s.b)
+  const hidden  = scored.length - matches.length
 
   if(!matches.length){
-    // Allow adding a title that isn't in the catalogue as free text
-    const safe = query.replace(/'/g, "\\'").trim()
-    ac.innerHTML = '<div class="tag-ac-item" onclick="selectTag(\'_txt_' + esc(safe) + '\',\'' + esc(safe) + '\')">'
-      + '+ Add &ldquo;' + esc(query.trim()) + '&rdquo; as a new title</div>'
+    // Allow adding a title that isn't in the catalogue as free text. Carried
+    // on data- attributes like every other row so the keyboard path works
+    // here too — on the old markup, Enter on this row sent undefined.
+    const txt = query.trim()
+    ac.innerHTML = '<div class="tag-ac-item" data-idx="0" data-id="_txt_' + esc(txt)
+      + '" data-title="' + esc(txt) + '">'
+      + '+ Add &ldquo;' + esc(txt) + '&rdquo; as a new title</div>'
     ac.style.display = ''
     setAcPush(true)
     return
   }
 
+  // No inline onclick: a title containing a double quote closed the
+  // attribute and the row silently stopped working. The keyboard path
+  // already read these data- attributes, so now both routes agree.
   ac.innerHTML = matches.map((b,i) =>
-    '<div class="tag-ac-item" data-idx="' + i + '" data-id="' + esc(b.id) + '" data-title="' + esc(b.title) + '"'
-    + ' onclick="selectTag(\'' + b.id.replace(/'/g,"\\'") + '\',\'' + b.title.replace(/'/g,"\\'") + '\')">'
+    '<div class="tag-ac-item" data-idx="' + i + '" data-id="' + esc(b.id) + '" data-title="' + esc(b.title) + '">'
     + '<span class="tag-ac-title">' + esc(b.title) + '</span>'
     + '<span class="tag-ac-meta">' + esc(b.author) + ' · ' + b.year + ' · ' + esc(b.type) + '</span>'
     + '</div>'
   ).join('')
+    // Say so when the list is truncated. Silently stopping at the cap looks
+    // identical to the title not being in the catalogue at all.
+    + (hidden ? '<div class="tag-ac-more">' + hidden + ' more match'
+        + (hidden === 1 ? '' : 'es') + ' — keep typing to narrow</div>' : '')
   ac.style.display = ''
   setAcPush(true)
 }
@@ -6468,7 +6510,7 @@ function positionAcList(){
   ac.style.width = r.width + 'px'
   ac.style.left  = r.left + 'px'
   // Flip above the input when there isn't room below it.
-  const need  = Math.min(ac.scrollHeight || 165, 165)
+  const need  = Math.min(ac.scrollHeight || 320, 320)
   const below = window.innerHeight - r.bottom
   ac.style.top = (below < need + 8 && r.top > need + 8)
     ? (r.top - need - 2) + 'px'
