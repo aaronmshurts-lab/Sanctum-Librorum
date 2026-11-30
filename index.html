@@ -6753,16 +6753,32 @@ function renderPlaceKinds(){
         + PLACE_KIND_GROUPS[g].kinds.map(x =>
             '<option value="' + esc(x) + '"' + (x === k ? ' selected' : '') + '>' + esc(x) + '</option>').join('')
         + '</optgroup>').join('')
+  // The key goes in a data- attribute, NOT into an inline onchange. A place
+  // key can contain an apostrophe or a quote, and JSON.stringify emits
+  // double quotes, which close the attribute and leave the handler as an
+  // unparseable fragment — every pick then failed silently. Same trap the
+  // map pins hit; one delegated listener avoids it for good.
   rows.innerHTML = places.map(p => {
     const key = placeKey(p)
     const cur = (key in pendingPlaceKinds) ? pendingPlaceKinds[key] : kindOf(p)
     return '<div class="pk-row"><span class="pk-name">' + esc(p) + '</span>'
-      + '<select class="inscribe-select" onchange="setPlaceKind(' + JSON.stringify(key) + ',this.value)">'
+      + '<select class="inscribe-select" data-pk="' + esc(key) + '">'
       + opts(cur) + '</select></div>'
   }).join('')
+  if(!rows.dataset.bound){
+    rows.addEventListener('change', e => {
+      const sel = e.target.closest('select[data-pk]')
+      if(sel) setPlaceKind(sel.dataset.pk, sel.value)
+    })
+    rows.dataset.bound = '1'
+  }
 }
 
-function setPlaceKind(key, kind){ pendingPlaceKinds[key] = kind }
+// The preview below reads pendingPlaceKinds, but nothing was telling it to
+// redraw — so picking a kind updated the store silently and the badge only
+// appeared after a save-and-reopen. Any write to the pending store has to
+// refresh the thing that displays it.
+function setPlaceKind(key, kind){ pendingPlaceKinds[key] = kind; cartoRefreshPreview() }
 
 // Merge the pending edits into the shared map and persist. Returns false
 // only if the write failed, so the caller can report it.
