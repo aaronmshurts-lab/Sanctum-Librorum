@@ -5475,10 +5475,26 @@ function cartoColourBy(){
   const e = document.getElementById('cartoColourBy')
   return e ? e.value : 'kind'
 }
+// A place's kind lives in TWO stores and always has: the gazetteer's own
+// `k`, set in the map's place editor, and `placeKinds`, set from the badge
+// pickers in the book modal. cartoAdoptKinds() already copies gazetteer →
+// badges; this closes the other direction, so a kind typed in either place
+// colours the pin. The gazetteer wins when both are set, because the map
+// editor is the more deliberate of the two.
+function placeKindOf(name){
+  return (GAZ[name] || {}).k || kindOf(name) || ''
+}
+
+// No kind in either store means we genuinely do not know what this place
+// is. That is a gap in the data, not a category, so it gets its own grey
+// and a hollow mark rather than quietly borrowing a family's colour —
+// otherwise every unset place looks like one more pale-blue world and the
+// omission is invisible.
+const KIND_UNSET_COLOUR = '#7d8596'
+
 function placeColour(name){
   if(cartoColourBy() === 'allegiance') return ALLEGIANCE[allegianceOf(name)] || '#9aa3b5'
-  const k = (GAZ[name] || {}).k
-  return KIND_COLOUR[PLACE_KIND_GROUP[k]] || '#cfd8ef'
+  return KIND_COLOUR[PLACE_KIND_GROUP[placeKindOf(name)]] || KIND_UNSET_COLOUR
 }
 
 // ── MARKS, one per place kind ───────────────────────────────────────────
@@ -5562,10 +5578,17 @@ function cartoDraw(){
     out += '<g id="lPlaces">'
     for(const n in GAZ){
       const g = GAZ[n]
-      if(typeof g.x !== 'number' || g.k === 'Segmentum') continue
+      const kind = placeKindOf(n)
+      if(typeof g.x !== 'number' || kind === 'Segmentum') continue
       const c = placeColour(n)
-      out += '<g class="pmark" data-place="' + esc(n) + '" fill="' + c + '" stroke="' + c
-           + '" stroke-width="1.6" opacity=".95">' + kindMark(g.k, g.x, g.y)
+      // Hollow only where the KIND is the thing we're missing. In allegiance
+      // mode the fill carries who holds the place, which we do know, so a
+      // ring there would read as "allegiance unknown" and lie.
+      const unset = !kind && cartoColourBy() !== 'allegiance'
+      out += '<g class="pmark" data-place="' + esc(n) + '" fill="'
+           + (unset ? 'none' : c) + '" stroke="' + c
+           + '" stroke-width="1.6" opacity="' + (unset ? '.6' : '.95')
+           + '">' + kindMark(kind, g.x, g.y)
            + '<circle cx="' + g.x + '" cy="' + g.y + '" r="11" fill="transparent" stroke="none"/></g>'
            + '<text x="' + (g.x + 14) + '" y="' + (g.y + 6) + '" fill="#e6ecfa" opacity=".9"'
            + ' font-family="EB Garamond,serif" font-size="18"'
@@ -5646,6 +5669,13 @@ function cartoKeyHtml(){
            + kindMark(k, 0, 0) + '</g></svg><span>' + esc(k) + '</span></div>'
     })
   }
+  // The gap, named. Without a row of its own a hollow ring just looks like a
+  // mark that failed to draw.
+  out += '<div class="ck-group">Not set</div>'
+     +  '<div class="ck-row"><svg viewBox="-11 -11 22 22" width="17" height="17">'
+     +  '<circle cx="0" cy="0" r="4.5" fill="none" stroke="' + KIND_UNSET_COLOUR
+     +  '" stroke-width="1.6" opacity=".6"/></svg><span>No kind recorded</span></div>'
+     +  '<div class="ck-note">Open a place in Edit mode to give it one.</div>'
   return out
 }
 
@@ -5732,7 +5762,7 @@ function cartoFindGo(){
   box.innerHTML = hits.map(h => {
     const anc = gazAnchor(h)
     return '<button type="button" class="carto-hit" data-go="' + esc(h) + '">' + esc(h)
-      + '<small>' + esc((GAZ[h] || {}).k || '') + (anc ? '' : ' · not on the map') + '</small></button>'
+      + '<small>' + esc(placeKindOf(h)) + (anc ? '' : ' · not on the map') + '</small></button>'
   }).join('')
 }
 
@@ -5866,10 +5896,13 @@ function cartoPointAt(clientX, clientY){
 
 function gazFormHtml(name, pt){
   const g = name ? (GAZ[name] || {}) : {}
+  // Preselect from EITHER store, so a kind set from a book's badge picker
+  // shows up here instead of an empty box that looks like nothing was set.
+  const gk = name ? placeKindOf(name) : ''
   const kinds = Object.keys(PLACE_KIND_GROUPS).map(grp =>
       '<optgroup label="' + esc(PLACE_KIND_GROUPS[grp].label) + '">'
     + PLACE_KIND_GROUPS[grp].kinds.map(k =>
-        '<option value="' + esc(k) + '"' + (k === g.k ? ' selected' : '') + '>'
+        '<option value="' + esc(k) + '"' + (k === gk ? ' selected' : '') + '>'
         + esc(k) + '</option>').join('')
     + '</optgroup>').join('')
   const isMine = !!gazUser[name]
@@ -5939,7 +5972,7 @@ function gazParentLookup(){
   if(!hits.length){ ac.style.display = 'none'; ac.innerHTML = ''; return }
   ac.innerHTML = hits.map(h =>
     '<button type="button" data-parent="' + esc(h) + '">' + esc(h)
-    + '<small>' + esc((GAZ[h] || {}).k || '') + '</small></button>').join('')
+    + '<small>' + esc(placeKindOf(h)) + '</small></button>').join('')
   ac.style.display = 'block'
 }
 
@@ -6778,7 +6811,7 @@ function cartoLookup(inputId){
     const g = GAZ[h] || {}
     const anc = gazPath(h).slice(0, -1).join(': ')
     return '<button type="button" data-place="' + esc(h) + '">' + esc(h)
-      + '<small>' + esc(g.k || '') + (anc ? ' · ' + esc(anc) : '')
+      + '<small>' + esc(placeKindOf(h)) + (anc ? ' · ' + esc(anc) : '')
       + '</small></button>'
   }).join('')
   ac.style.display = 'block'
