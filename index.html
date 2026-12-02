@@ -3444,6 +3444,14 @@ function openModal(bookId){
   const tabAI4 = document.getElementById('tabAI')
   // Other Works now holds Contained Works too, so the tab is always offered.
   if(tabAI4){ tabAI4.classList.remove('active'); tabAI4.style.display='' }
+  // Cartography was added as a fifth tab after this reset block was written
+  // and never got a line here. Its panel kept whatever display it had from
+  // the previous book, so opening a second book after visiting Cartography
+  // showed Summary and Cartography stacked until you clicked a tab.
+  const panelCarto0 = document.getElementById('panelCarto')
+  if(panelCarto0){ panelCarto0.classList.remove('active'); panelCarto0.style.display='none' }
+  const tabCarto0 = document.getElementById('tabCarto')
+  if(tabCarto0) tabCarto0.classList.remove('active')
   const mp0 = document.querySelector('#bookModal .modal-panel')
   if(mp0) mp0.classList.add('tab-summary')
   document.getElementById('tabSummary').classList.add('active')
@@ -3760,6 +3768,12 @@ function applyEditMode(on){
   if(panelDP3) panelDP3.style.display = on ? 'none' : (activeContentTab==='dp'      ? 'flex' : 'none')
   const panelAI3 = document.getElementById('panelAI')
   if(panelAI3) panelAI3.style.display = activeContentTab==='ai' ? 'flex' : 'none'  // always show if active
+  // Same omission as the reset block: without this, entering or leaving edit
+  // mode left the Cartography panel showing underneath whichever tab was
+  // active. Shown in BOTH modes when it is the active tab, matching
+  // switchContentTab — it is where place data is actually entered.
+  const panelCarto3 = document.getElementById('panelCarto')
+  if(panelCarto3) panelCarto3.style.display = activeContentTab==='carto' ? 'flex' : 'none'
   document.getElementById('rteWrap').classList.toggle('visible', on && activeContentTab==='summary')
   const rteWrapSpoiler = document.getElementById('rteWrapSpoiler')
   if(rteWrapSpoiler) rteWrapSpoiler.classList.toggle('visible', on && activeContentTab==='spoiler')
