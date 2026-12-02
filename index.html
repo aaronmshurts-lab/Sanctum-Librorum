@@ -1227,11 +1227,19 @@
     .pk-ground {color:#e3b86c;border-color:rgba(227,184,108,.4);background:rgba(227,184,108,.1)}
     .pk-vessel {color:#c0a6e8;border-color:rgba(192,166,232,.42);background:rgba(192,166,232,.1)}
     .pk-other  {color:#e8939f;border-color:rgba(232,147,159,.4);background:rgba(232,147,159,.1)}
+    /* The class sits beside the kind badge but reads quieter: it qualifies
+       the kind rather than competing with it. No border, so the pair does
+       not look like two equal tags. */
+    .pl-class{display:inline-block;margin-left:.3rem;font-family:'Cinzel',serif;
+      font-size:.56rem;letter-spacing:.08em;text-transform:uppercase;
+      color:var(--text-muted);vertical-align:.08em;white-space:nowrap;font-style:italic}
     /* the per-place kind pickers, shown only in edit mode */
     .pk-rows{display:flex;flex-direction:column;gap:.3rem;margin-top:.45rem}
     .pk-row{display:flex;align-items:center;gap:.5rem}
     .pk-row .pk-name{flex:1;min-width:0;overflow-wrap:anywhere;font-size:.82rem;color:#cdc9c5}
     .pk-row select{flex-shrink:0;width:140px}
+    .pk-row .pk-class{flex-shrink:0;width:150px;font-size:.78rem}
+    .pk-row .pk-class[hidden]{display:none}
     .pk-note{font-size:.68rem;color:var(--text-muted);font-style:italic;margin-top:.25rem}
 
     .lineage-wrap{border:1px solid #3a3650;border-radius:var(--radius);background:var(--bg);
@@ -1674,6 +1682,13 @@ window.SC = function(n,f,el){
 // ════════════════════════════════════════════════════════════
 let customSubjects = []  // admin-added subjects not in BOOKS
 let placeKinds = {}      // lowercased place name -> kind, shared by every book
+// Second axis: WHAT a craft or vehicle is, as free text — 'Battle Barge',
+// 'Gladius-class Frigate', 'Baneblade'. Kept in its own store, keyed the same
+// way, so the kind map's shape never had to change and nothing needed a
+// migration. A class belongs to the place itself, not to a book's use of it.
+let placeClasses = {}
+let pendingPlaceClasses = {}
+const CLASS_KINDS = new Set(['Ship','Fleet','Space Station','Space Hulk','Vehicle'])
 
 const BOOKS = [
   {id:'hh-01',title:'Horus Rising',subject:'Horus Heresy',type:'Novel',author:'Dan Abnett',year:2006},
@@ -3362,6 +3377,7 @@ async function showApp(user){
     loadHiddenBooks().catch(e  => console.error('loadHiddenBooks failed:', e)),
     loadCustomSubjects().catch(e => console.error('loadCustomSubjects failed:', e)),
     loadPlaceKinds().catch(e => console.error('loadPlaceKinds failed:', e)),
+    loadPlaceClasses().catch(e => console.error('loadPlaceClasses failed:', e)),
     loadUserGazetteer().catch(e => console.error('loadUserGazetteer failed:', e))
   ])
   // Custom tomes load AFTER globalBooks so their merge doesn't get clobbered
@@ -3874,6 +3890,7 @@ async function saveModalEdits(){
   // Place kinds are shared across the archive, so a failure here loses work
   // that is not this book's — say so rather than letting it pass silently.
   if(!(await commitPlaceKinds())) showToast('Place kinds could not be saved')
+  if(!(await commitPlaceClasses())) showToast('Place classes could not be saved')
   const galDefault = await saveCoverGallery(modalBookId)
   const coverChanged = pendingCover !== null || galDefault !== null
   const coverToSave = galDefault !== null ? galDefault
@@ -5539,6 +5556,10 @@ const KIND_MARK = {
   'Fleet':         'M-9,1 L-1,1 L-3,5 L-7,5 Z M1,-4 L9,-4 L7,0 L3,0 Z',
   'Space Station': 'M-8,0 H8 M0,-8 V8 M-4,-4 a5.7,5.7 0 1,0 8,8 a5.7,5.7 0 1,0 -8,-8 Z',
   'Space Hulk':    'M-8,-3 L-2,-8 L6,-6 L9,1 L3,8 L-5,6 Z',
+  // Drawn with fill AND a 1.6 stroke, so anything under ~2 units of gap
+  // closes up at legend size. Turret raised and the barrel pushed clear
+  // of the hull so the silhouette still reads at 17px.
+  'Vehicle':       'M-9,2 H9 V6 H-9 Z M-7,-2 H5 V2 H-7 Z M-2,-8 H3 V-2 H-2 Z M3,-5 H9',
   'The Warp':      'M-8,-4 C-4,-9 4,1 8,-4 M-8,4 C-4,-1 4,9 8,4',
   'Webway':        'M-8,0 L-3,-6 L3,-6 L8,0 L3,6 L-3,6 Z'
 }
@@ -6820,12 +6841,34 @@ function renderPlaceKinds(){
     const cur = (key in pendingPlaceKinds) ? pendingPlaceKinds[key] : kindOf(p)
     return '<div class="pk-row"><span class="pk-name">' + esc(p) + '</span>'
       + '<select class="inscribe-select" data-pk="' + esc(key) + '">'
-      + opts(cur) + '</select></div>'
+      + opts(cur) + '</select>'
+      // Only craft and vehicles take a class. A Class box next to 'Segmentum'
+      // would be noise, so it is rendered for every row but hidden until the
+      // kind warrants one — hidden rather than re-rendered, so changing the
+      // kind does not yank focus out of the row you are working in.
+      + '<input class="inscribe-input pk-class" data-pc="' + esc(key) + '"'
+      + ' placeholder="Class" title="Hull or pattern \u2014 Battle Barge, Gladius-class Frigate, Baneblade"'
+      + ' value="' + esc(classOf(p)) + '"' + (CLASS_KINDS.has(cur) ? '' : ' hidden') + '>'
+      + '</div>'
   }).join('')
   if(!rows.dataset.bound){
     rows.addEventListener('change', e => {
       const sel = e.target.closest('select[data-pk]')
-      if(sel) setPlaceKind(sel.dataset.pk, sel.value)
+      if(sel){
+        setPlaceKind(sel.dataset.pk, sel.value)
+        const cls = sel.parentNode.querySelector('input[data-pc]')
+        if(cls){
+          cls.hidden = !CLASS_KINDS.has(sel.value)
+          // A kind that cannot carry a class must not keep a stale one.
+          if(cls.hidden && cls.value){ cls.value = ''; setPlaceClass(cls.dataset.pc, '') }
+        }
+      }
+    })
+    // 'input', not 'change': the preview should follow what is being typed,
+    // the same as the path fields above it.
+    rows.addEventListener('input', e => {
+      const cls = e.target.closest('input[data-pc]')
+      if(cls) setPlaceClass(cls.dataset.pc, cls.value)
     })
     rows.dataset.bound = '1'
   }
@@ -6836,6 +6879,7 @@ function renderPlaceKinds(){
 // appeared after a save-and-reopen. Any write to the pending store has to
 // refresh the thing that displays it.
 function setPlaceKind(key, kind){ pendingPlaceKinds[key] = kind; cartoRefreshPreview() }
+function setPlaceClass(key, cls){ pendingPlaceClasses[key] = cls; cartoRefreshPreview() }
 
 // Merge the pending edits into the shared map and persist. Returns false
 // only if the write failed, so the caller can report it.
@@ -6854,7 +6898,22 @@ async function commitPlaceKinds(){
   return !error
 }
 
-Object.assign(window, {setPlaceKind, renderPlaceKinds})
+async function commitPlaceClasses(){
+  const keys = Object.keys(pendingPlaceClasses)
+  if(!keys.length) return true
+  let changed = false
+  keys.forEach(k => {
+    const v = (pendingPlaceClasses[k] || '').trim()
+    if(v){ if(placeClasses[k] !== v){ placeClasses[k] = v; changed = true } }
+    else if(k in placeClasses){ delete placeClasses[k]; changed = true }
+  })
+  pendingPlaceClasses = {}
+  if(!changed) return true
+  const {error} = await savePlaceClasses()
+  return !error
+}
+
+Object.assign(window, {setPlaceKind, setPlaceClass, renderPlaceKinds})
 
 // ════════════════════════════════════════════════════════════════════════
 //  CARTOGRAPHY TAB — where a book's places are entered
@@ -6983,7 +7042,9 @@ function cartoRefreshPreview(){
       ).join('')
     const badge = (k && PLACE_KIND_GROUP[k])
       ? '<span class="pl-kind pk-' + PLACE_KIND_GROUP[k] + '">' + esc(k) + '</span>' : ''
-    return '<span class="pl-path">' + crumbs + badge + '</span>'
+    const cls = CLASS_KINDS.has(k) ? classOf(leaf) : ''
+    const clsBadge = cls ? '<span class="pl-class">' + esc(cls) + '</span>' : ''
+    return '<span class="pl-path">' + crumbs + badge + clsBadge + '</span>'
   }).filter(Boolean).join('')
 }
 
@@ -7033,6 +7094,7 @@ Object.assign(window, {cartoLookup, cartoPick, cartoKeydown, renderCartoTab})
 // the whole archive, not one per book, because the kind is a property of
 // the place.
 const PLACE_KINDS_KEY = '__place_kinds__'
+const PLACE_CLASS_KEY = '__place_class__'
 const GAZETTEER_KEY   = '__gazetteer__'
 
 // Places you add or rename yourself. Stored exactly like the place-kind map
@@ -7073,6 +7135,26 @@ async function savePlaceKinds(){
   const existing = (await supabase.from('books_global')
     .select('id').eq('book_id', PLACE_KINDS_KEY).maybeSingle()).data
   const payload = {book_id: PLACE_KINDS_KEY, summary: JSON.stringify(placeKinds),
+                   updated_at: new Date().toISOString()}
+  if(existing) payload.id = existing.id
+  return supabase.from('books_global').upsert(payload, {onConflict:'book_id'})
+}
+
+async function loadPlaceClasses(){
+  try{
+    const {data} = await supabase.from('books_global')
+      .select('summary').eq('book_id', PLACE_CLASS_KEY).maybeSingle()
+    if(data && data.summary){
+      const p = JSON.parse(data.summary)
+      if(p && typeof p === 'object' && !Array.isArray(p)) placeClasses = p
+    }
+  }catch(e){ placeClasses = {} }   // row not there yet — start empty
+}
+
+async function savePlaceClasses(){
+  const existing = (await supabase.from('books_global')
+    .select('id').eq('book_id', PLACE_CLASS_KEY).maybeSingle()).data
+  const payload = {book_id: PLACE_CLASS_KEY, summary: JSON.stringify(placeClasses),
                    updated_at: new Date().toISOString()}
   if(existing) payload.id = existing.id
   return supabase.from('books_global').upsert(payload, {onConflict:'book_id'})
@@ -8468,7 +8550,11 @@ const PLACE_KIND_GROUPS = {
   // a city: a church, a shrine, a manufactorum, a spaceport, a battlefield.
   // Last in the family because it is the narrowest thing on a world.
   ground:  {label:'On world',  kinds:['Region','City','Hive City','Fortress','Site']},
-  vessel:  {label:'Vessels',   kinds:['Ship','Fleet','Space Station','Space Hulk']},
+  // 'Craft & vehicles', not 'Vessels': a Baneblade or a Titan is a place a
+  // story happens inside, same as a ship, and it had no home before. The
+  // specific hull — Battle Barge, Gladius, Warlord — is a CLASS, not a kind;
+  // 40K has hundreds and they would never fit a dropdown.
+  vessel:  {label:'Craft & vehicles', kinds:['Ship','Fleet','Space Station','Space Hulk','Vehicle']},
   other:   {label:'Elsewhere', kinds:['The Warp','Webway']}
 }
 // kind -> group, flattened once
@@ -8494,6 +8580,11 @@ function splitPlace(raw){
 // "Helsreach" are not two places.
 function placeKey(name){ return String(name || '').trim().toLowerCase() }
 function kindOf(name){ return placeKinds[placeKey(name)] || '' }
+function classOf(name){
+  const key = placeKey(name)
+  return (key in pendingPlaceClasses) ? pendingPlaceClasses[key]
+       : (placeClasses[key] || '')
+}
 
 // Gold display line: "Parent: Sub-Faction"
 function factionHierarchy(bookId){
@@ -8701,7 +8792,9 @@ function settingDisplayHtml(bookId){
     const badge = k
       ? '<span class="pl-kind pk-' + PLACE_KIND_GROUP[k] + '">' + esc(k) + '</span>'
       : ''
-    return '<span class="pl-path">' + crumbs + badge + '</span>'
+    const cls = CLASS_KINDS.has(k) ? classOf(leaf) : ''
+    const clsBadge = cls ? '<span class="pl-class">' + esc(cls) + '</span>' : ''
+    return '<span class="pl-path">' + crumbs + badge + clsBadge + '</span>'
   }).filter(Boolean).join('')
 }
 
