@@ -1237,9 +1237,12 @@
     .pk-rows{display:flex;flex-direction:column;gap:.3rem;margin-top:.45rem}
     .pk-row{display:flex;align-items:center;gap:.5rem}
     .pk-row .pk-name{flex:1;min-width:0;overflow-wrap:anywhere;font-size:.82rem;color:#cdc9c5}
+    .pk-row{flex-wrap:wrap}
     .pk-row select{flex-shrink:0;width:140px}
+    .pk-row .pk-alleg{width:128px;font-size:.78rem}
     .pk-row .pk-class{flex-shrink:0;width:150px;font-size:.78rem}
-    .pk-row .pk-class[hidden]{display:none}
+    .pk-row .pk-class[data-off]{visibility:hidden}
+    .pk-row .pk-name{max-width:15rem}
     .pk-note{font-size:.68rem;color:var(--text-muted);font-style:italic;margin-top:.25rem}
 
     .lineage-wrap{border:1px solid #3a3650;border-radius:var(--radius);background:var(--bg);
@@ -1688,7 +1691,43 @@ let placeKinds = {}      // lowercased place name -> kind, shared by every book
 // migration. A class belongs to the place itself, not to a book's use of it.
 let placeClasses = {}
 let pendingPlaceClasses = {}
-const CLASS_KINDS = new Set(['Ship','Fleet','Space Station','Space Hulk','Vehicle'])
+// Third axis: who holds the place. The gazetteer already had `.a`, but only
+// a handful of entries carry one and nothing could record it for a place you
+// typed yourself, so it gets the same sentinel-row treatment as the others.
+let placeAllegiance = {}
+let pendingPlaceAllegiance = {}
+const CLASS_KINDS = new Set(['Ship','Fleet','Space Station','Space Hulk','Vehicle',
+                             'World','Moon'])
+// Two shapes, because the words behave differently. A world's descriptor is
+// an adjective that forms a compound noun — 'Ice World', 'Death World' — so
+// it belongs INSIDE the pill and reads wrong anywhere else. A craft's class
+// is a qualifier that stands apart — 'Covenant of Blood, a Strike Cruiser' —
+// so it keeps its own quiet badge. This also keeps the kind itself as plain
+// 'World' for filtering and colour, instead of fifteen World-something kinds.
+const CLASS_IN_PILL = new Set(['World','Moon'])
+
+// The one place that decides how a kind and its class are drawn. All three
+// renderers call it, so the detail modal, the live preview and the card can
+// never drift apart again.
+// One pill, composed: [allegiance] [descriptor] Kind[: class].
+//   Tyrias Secundus    -> ICE WORLD
+//   Covenant of Blood  -> CHAOS SHIP: STRIKE CRUISER
+// A descriptor forms a compound noun with the kind and sits in front of it;
+// a hull class is a narrowing and follows a colon. Imperium is suppressed on
+// purpose — it is the default frame of the whole archive, so printing it
+// would put IMPERIUM on nearly every row and tell you nothing.
+function placeBadgesHtml(leafName, kind){
+  if(!kind || !PLACE_KIND_GROUP[kind]) return ''
+  const cls = CLASS_KINDS.has(kind) ? classOf(leafName) : ''
+  const al  = allegianceSet(leafName)
+  let label = kind
+  if(cls) label = CLASS_IN_PILL.has(kind) ? cls + ' ' + kind : kind + ': ' + cls
+  if(al && al !== 'Imperium') label = al + ' ' + label
+  return '<span class="pl-kind pk-' + PLACE_KIND_GROUP[kind] + '">'
+       + esc(label) + '</span>'
+}
+// 'Ice', 'Death', 'Agri' describe a world; 'Gladius-class' describes a hull.
+function classLabelFor(kind){ return CLASS_IN_PILL.has(kind) ? 'Type' : 'Class' }
 
 const BOOKS = [
   {id:'hh-01',title:'Horus Rising',subject:'Horus Heresy',type:'Novel',author:'Dan Abnett',year:2006},
@@ -3378,6 +3417,7 @@ async function showApp(user){
     loadCustomSubjects().catch(e => console.error('loadCustomSubjects failed:', e)),
     loadPlaceKinds().catch(e => console.error('loadPlaceKinds failed:', e)),
     loadPlaceClasses().catch(e => console.error('loadPlaceClasses failed:', e)),
+    loadPlaceAllegiance().catch(e => console.error('loadPlaceAllegiance failed:', e)),
     loadUserGazetteer().catch(e => console.error('loadUserGazetteer failed:', e))
   ])
   // Custom tomes load AFTER globalBooks so their merge doesn't get clobbered
@@ -3743,6 +3783,8 @@ function applyEditMode(on){
   modalEditMode=on
   renderCoverGallery()
   pendingPlaceKinds = {}
+  pendingPlaceClasses = {}
+  pendingPlaceAllegiance = {}
   if(on) renderPlaceKinds()
   // Update save button label based on role
   const saveBtn = document.getElementById('modalSaveBtn')
@@ -3891,6 +3933,7 @@ async function saveModalEdits(){
   // that is not this book's — say so rather than letting it pass silently.
   if(!(await commitPlaceKinds())) showToast('Place kinds could not be saved')
   if(!(await commitPlaceClasses())) showToast('Place classes could not be saved')
+  if(!(await commitPlaceAllegiance())) showToast('Place allegiances could not be saved')
   const galDefault = await saveCoverGallery(modalBookId)
   const coverChanged = pendingCover !== null || galDefault !== null
   const coverToSave = galDefault !== null ? galDefault
@@ -5500,10 +5543,17 @@ const ALLEGIANCE_DEFAULT = {
   'Caliban':'Unaligned', 'Octarius':'Contested', 'Eastern Fringe':'Unaligned',
   'Tau Empire':"T'au", 'Commorragh':'Drukhari', 'The Webway':'Aeldari'
 }
-function allegianceOf(name){
-  const g = GAZ[name] || {}
-  return g.a || ALLEGIANCE_DEFAULT[name] || 'Imperium'
+// What was actually recorded, with no fallback. The typed value wins: unlike
+// kind, where the gazetteer's is the deliberate one, allegiance is seeded for
+// only nine places and anything you enter by hand is the considered answer.
+function allegianceSet(name){
+  const key = placeKey(name)
+  if(key in pendingPlaceAllegiance) return pendingPlaceAllegiance[key]
+  return placeAllegiance[key] || (GAZ[name] || {}).a || ALLEGIANCE_DEFAULT[name] || ''
 }
+
+// The map must colour every pin, so here the fallback stays.
+function allegianceOf(name){ return allegianceSet(name) || 'Imperium' }
 
 // Which axis the chart is currently coloured by.
 function cartoColourBy(){
@@ -6846,21 +6896,35 @@ function renderPlaceKinds(){
       // would be noise, so it is rendered for every row but hidden until the
       // kind warrants one — hidden rather than re-rendered, so changing the
       // kind does not yank focus out of the row you are working in.
+      + '<select class="inscribe-select pk-alleg" data-pa="' + esc(key) + '">'
+      + '<option value="">\u2014 held by \u2014</option>'
+      + Object.keys(ALLEGIANCE).map(a =>
+          '<option value="' + esc(a) + '"' + (a === allegianceSet(p) ? ' selected' : '')
+          + '>' + esc(a) + '</option>').join('')
+      + '</select>'
       + '<input class="inscribe-input pk-class" data-pc="' + esc(key) + '"'
-      + ' placeholder="Class" title="Hull or pattern \u2014 Battle Barge, Gladius-class Frigate, Baneblade"'
-      + ' value="' + esc(classOf(p)) + '"' + (CLASS_KINDS.has(cur) ? '' : ' hidden') + '>'
+      + ' placeholder="' + classLabelFor(cur) + '"'
+      + ' title="Ice, Death, Agri \u2014 or a hull: Gladius-class Frigate, Baneblade"'
+      + ' value="' + esc(classOf(p)) + '"' + (CLASS_KINDS.has(cur) ? '' : ' data-off="1"') + '>'
       + '</div>'
   }).join('')
   if(!rows.dataset.bound){
     rows.addEventListener('change', e => {
+      const al = e.target.closest('select[data-pa]')
+      if(al) setPlaceAllegiance(al.dataset.pa, al.value)
       const sel = e.target.closest('select[data-pk]')
       if(sel){
         setPlaceKind(sel.dataset.pk, sel.value)
         const cls = sel.parentNode.querySelector('input[data-pc]')
         if(cls){
-          cls.hidden = !CLASS_KINDS.has(sel.value)
+          const off = !CLASS_KINDS.has(sel.value)
+          // data-off, not hidden: `hidden` pulls the box out of the flex row
+          // and every control after it slides left, so the columns stopped
+          // lining up between rows. This keeps the space and hides the box.
+          if(off) cls.setAttribute('data-off', '1'); else cls.removeAttribute('data-off')
+          cls.placeholder = classLabelFor(sel.value)
           // A kind that cannot carry a class must not keep a stale one.
-          if(cls.hidden && cls.value){ cls.value = ''; setPlaceClass(cls.dataset.pc, '') }
+          if(off && cls.value){ cls.value = ''; setPlaceClass(cls.dataset.pc, '') }
         }
       }
     })
@@ -6880,6 +6944,7 @@ function renderPlaceKinds(){
 // refresh the thing that displays it.
 function setPlaceKind(key, kind){ pendingPlaceKinds[key] = kind; cartoRefreshPreview() }
 function setPlaceClass(key, cls){ pendingPlaceClasses[key] = cls; cartoRefreshPreview() }
+function setPlaceAllegiance(key, a){ pendingPlaceAllegiance[key] = a; cartoRefreshPreview() }
 
 // Merge the pending edits into the shared map and persist. Returns false
 // only if the write failed, so the caller can report it.
@@ -6913,7 +6978,22 @@ async function commitPlaceClasses(){
   return !error
 }
 
-Object.assign(window, {setPlaceKind, setPlaceClass, renderPlaceKinds})
+async function commitPlaceAllegiance(){
+  const keys = Object.keys(pendingPlaceAllegiance)
+  if(!keys.length) return true
+  let changed = false
+  keys.forEach(k => {
+    const v = (pendingPlaceAllegiance[k] || '').trim()
+    if(v){ if(placeAllegiance[k] !== v){ placeAllegiance[k] = v; changed = true } }
+    else if(k in placeAllegiance){ delete placeAllegiance[k]; changed = true }
+  })
+  pendingPlaceAllegiance = {}
+  if(!changed) return true
+  const {error} = await savePlaceAllegiance()
+  return !error
+}
+
+Object.assign(window, {setPlaceKind, setPlaceClass, setPlaceAllegiance, renderPlaceKinds})
 
 // ════════════════════════════════════════════════════════════════════════
 //  CARTOGRAPHY TAB — where a book's places are entered
@@ -7028,24 +7108,11 @@ function cartoRefreshPreview(){
       : (leaf ? 'Not in the gazetteer — kept as typed.' : '')
   }
   if(!prev) return
-  const paths = [primary, ...settingList].filter(p => String(p).trim())
-  if(!paths.length){ prev.innerHTML = '<span style="color:var(--text-muted);font-style:italic">Nothing set yet.</span>'; return }
-  prev.innerHTML = paths.map(path => {
-    const tiers = splitPlace(path)
-    if(!tiers.length) return ''
-    const leaf = tiers[tiers.length - 1]
-    const key  = placeKey(leaf)
-    const k    = (key in pendingPlaceKinds) ? pendingPlaceKinds[key] : kindOf(leaf)
-    const crumbs = tiers.map((t,i) =>
-        (i ? '<span class="pl-sep">›</span>' : '')
-        + '<span class="' + (i === tiers.length-1 ? 'pl-leaf' : 'pl-anc') + '">' + esc(t) + '</span>'
-      ).join('')
-    const badge = (k && PLACE_KIND_GROUP[k])
-      ? '<span class="pl-kind pk-' + PLACE_KIND_GROUP[k] + '">' + esc(k) + '</span>' : ''
-    const cls = CLASS_KINDS.has(k) ? classOf(leaf) : ''
-    const clsBadge = cls ? '<span class="pl-class">' + esc(cls) + '</span>' : ''
-    return '<span class="pl-path">' + crumbs + badge + clsBadge + '</span>'
-  }).filter(Boolean).join('')
+  const folded = foldRawPaths([primary, ...settingList].filter(p => String(p).trim()))
+  if(!folded.length){ prev.innerHTML = '<span style="color:var(--text-muted);font-style:italic">Nothing set yet.</span>'; return }
+  // Full chains here: this is the preview you check your entry against, so
+  // it should show what folded into what rather than hiding it behind hover.
+  prev.innerHTML = folded.map(t => settingPathHtml(t, true)).join('')
 }
 
 // Opening the tab loads this book's places into the fields.
@@ -7095,6 +7162,7 @@ Object.assign(window, {cartoLookup, cartoPick, cartoKeydown, renderCartoTab})
 // the place.
 const PLACE_KINDS_KEY = '__place_kinds__'
 const PLACE_CLASS_KEY = '__place_class__'
+const PLACE_ALLEG_KEY = '__place_allegiance__'
 const GAZETTEER_KEY   = '__gazetteer__'
 
 // Places you add or rename yourself. Stored exactly like the place-kind map
@@ -7135,6 +7203,26 @@ async function savePlaceKinds(){
   const existing = (await supabase.from('books_global')
     .select('id').eq('book_id', PLACE_KINDS_KEY).maybeSingle()).data
   const payload = {book_id: PLACE_KINDS_KEY, summary: JSON.stringify(placeKinds),
+                   updated_at: new Date().toISOString()}
+  if(existing) payload.id = existing.id
+  return supabase.from('books_global').upsert(payload, {onConflict:'book_id'})
+}
+
+async function loadPlaceAllegiance(){
+  try{
+    const {data} = await supabase.from('books_global')
+      .select('summary').eq('book_id', PLACE_ALLEG_KEY).maybeSingle()
+    if(data && data.summary){
+      const p = JSON.parse(data.summary)
+      if(p && typeof p === 'object' && !Array.isArray(p)) placeAllegiance = p
+    }
+  }catch(e){ placeAllegiance = {} }
+}
+
+async function savePlaceAllegiance(){
+  const existing = (await supabase.from('books_global')
+    .select('id').eq('book_id', PLACE_ALLEG_KEY).maybeSingle()).data
+  const payload = {book_id: PLACE_ALLEG_KEY, summary: JSON.stringify(placeAllegiance),
                    updated_at: new Date().toISOString()}
   if(existing) payload.id = existing.id
   return supabase.from('books_global').upsert(payload, {onConflict:'book_id'})
@@ -8579,7 +8667,11 @@ function splitPlace(raw){
 // picks the badge up for free. Keyed case-insensitively so "helsreach" and
 // "Helsreach" are not two places.
 function placeKey(name){ return String(name || '').trim().toLowerCase() }
-function kindOf(name){ return placeKinds[placeKey(name)] || '' }
+function kindOf(name){
+  const key = placeKey(name)
+  return (key in pendingPlaceKinds) ? pendingPlaceKinds[key]
+       : (placeKinds[key] || '')
+}
 function classOf(name){
   const key = placeKey(name)
   return (key in pendingPlaceClasses) ? pendingPlaceClasses[key]
@@ -8777,25 +8869,64 @@ function loadTopicList(){
 // chevrons, and a coloured kind badge on the leaf — the badge says what
 // sort of place it is, the path says where. A place with no kind recorded
 // yet simply has no badge; nothing has to be backfilled first.
-function settingDisplayHtml(bookId){
-  const paths = settingPathsFor(bookId)
+function settingDisplayHtml(bookId, full){
+  const paths = foldedSettingPaths(bookId)
   if(!paths.length) return '—'
-  return paths.map(path => {
-    const tiers = splitPlace(path)
-    if(!tiers.length) return ''
-    const leaf = tiers[tiers.length - 1]
-    const k = kindOf(leaf)
-    const crumbs = tiers.map((t, i) =>
-        (i ? '<span class="pl-sep">›</span>' : '')
-        + '<span class="' + (i === tiers.length - 1 ? 'pl-leaf' : 'pl-anc') + '">' + esc(t) + '</span>'
-      ).join('')
-    const badge = k
-      ? '<span class="pl-kind pk-' + PLACE_KIND_GROUP[k] + '">' + esc(k) + '</span>'
-      : ''
-    const cls = CLASS_KINDS.has(k) ? classOf(leaf) : ''
-    const clsBadge = cls ? '<span class="pl-class">' + esc(cls) + '</span>' : ''
-    return '<span class="pl-path">' + crumbs + badge + clsBadge + '</span>'
-  }).filter(Boolean).join('')
+  return paths.map(t => settingPathHtml(t, full)).join('')
+}
+
+// ── Folding ───────────────────────────────────────────────────────────
+// A book that visits a temple on a world in a system is visiting ONE place,
+// but it was easy to enter that as three rows. A path that is a strict
+// prefix of another path in the same book is not a second location; it is
+// the road to the first, so it folds away.
+//
+// Bare leaves are expanded through the gazetteer first, otherwise
+// 'Callidus Temple' and 'Uriah III' look unrelated and neither can absorb
+// the other. Anything the gazetteer does not know is left exactly as typed
+// and simply will not fold — wrong-but-tidy is worse than untidy.
+function isPrefix(a, b){            // is a a strict prefix of b?
+  if(a.length >= b.length) return false
+  return a.every((t, i) => placeKey(t) === placeKey(b[i]))
+}
+
+function foldedSettingPaths(bookId){ return foldRawPaths(settingPathsFor(bookId)) }
+
+function foldRawPaths(raw){
+  const all = raw.map(r => {
+    const tiers = splitPlace(r)
+    if(tiers.length > 1) return tiers
+    if(!tiers.length) return tiers
+    const chain = gazPath(tiers[0])
+    return chain.length ? chain : tiers
+  }).filter(t => t.length)
+  const out = []
+  const seen = new Set()
+  all.forEach(t => {
+    if(all.some(o => isPrefix(t, o))) return      // swallowed by a deeper path
+    const key = t.map(placeKey).join('\u0001')     // identical paths collapse
+    if(seen.has(key)) return
+    seen.add(key)
+    out.push(t)
+  })
+  return out
+}
+
+// B — leaf forward. The deepest two tiers are what identify a place; the
+// rest is context and goes on the hover, the same bargain the faction line
+// already makes. `full` false gives every tier, for the detail modal where
+// there is room.
+function settingPathHtml(tiers, full){
+  const leaf  = tiers[tiers.length - 1]
+  const kind  = kindOf(leaf)
+  const shown = full ? tiers : tiers.slice(-2)
+  const crumbs = shown.map((t, i) =>
+      (i ? '<span class="pl-sep">\u203a</span>' : '')
+      + '<span class="' + (i === shown.length - 1 ? 'pl-leaf' : 'pl-anc') + '">'
+      + esc(t) + '</span>').join('')
+  const title = tiers.length > shown.length ? ' title="' + esc(tiers.join(' \u203a ')) + '"' : ''
+  return '<span class="pl-path"' + title + '>' + crumbs
+       + placeBadgesHtml(leaf, kind) + '</span>'
 }
 
 // The raw paths, one per place this story visits, primary first.
