@@ -1242,6 +1242,48 @@
     .pk-row .pk-alleg{width:128px;font-size:.78rem}
     .pk-row .pk-class{flex-shrink:0;width:150px;font-size:.78rem}
     .pk-row .pk-class[data-off]{visibility:hidden}
+
+    /* ── setting rows ── one place per row: chip path, then the controls
+       for whichever tier is highlighted. */
+    .sr-rows{display:flex;flex-direction:column;gap:.55rem;margin-top:.45rem}
+    .sr-row{border:1px solid rgba(232,201,106,.14);border-radius:3px;
+      padding:.45rem .5rem;background:rgba(255,255,255,.012);position:relative}
+    .sr-head{display:flex;align-items:flex-start;gap:.4rem}
+    .sr-path{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;
+      gap:.25rem;cursor:text;min-height:30px}
+    .sr-chip{display:inline-flex;align-items:center;gap:.3rem;font-family:'Cinzel',serif;
+      font-size:.6rem;letter-spacing:.07em;text-transform:uppercase;padding:.2rem .45rem;
+      border:1px solid rgba(232,201,106,.26);color:#bfae7d;background:rgba(232,201,106,.04);
+      border-radius:2px;max-width:100%;min-width:0;cursor:pointer;transition:all .15s}
+    .sr-chip:hover{border-color:rgba(232,201,106,.45)}
+    /* The highlighted tier is the one the controls below act on, so it has to
+       be unmistakable — colour alone was too quiet next to the others. */
+    .sr-chip.sel{color:#f0dca4;border-color:rgba(232,201,106,.75);
+      background:rgba(232,201,106,.14);box-shadow:0 0 0 1px rgba(232,201,106,.18)}
+    .sr-chip > span{overflow-wrap:anywhere}
+    .sr-x{background:none;border:none;color:inherit;opacity:.45;cursor:pointer;
+      font-size:.7rem;line-height:1;padding:0}
+    .sr-x:hover{opacity:1;color:#e07070}
+    .sr-sep{color:#4e6b78;font-size:.8rem}
+    .sr-input{flex:1;min-width:9rem;background:none;border:none;outline:none;
+      color:var(--text);font-family:'EB Garamond',serif;font-size:.88rem;padding:.15rem 0 .15rem .4rem}
+    .sr-drop{background:none;border:none;color:var(--text-muted);cursor:pointer;
+      font-size:.8rem;line-height:1;padding:.25rem;flex-shrink:0}
+    .sr-drop:hover{color:#e07070}
+    .sr-ac{position:relative;top:auto;margin-top:0}
+    .sr-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin-top:.45rem;
+      padding-top:.45rem;border-top:1px solid rgba(255,255,255,.05)}
+    .sr-for{font-family:'Cinzel',serif;font-size:.58rem;letter-spacing:.1em;
+      text-transform:uppercase;color:var(--text-muted);flex:1;min-width:0;
+      overflow-wrap:anywhere}
+    .sr-meta select{width:134px;flex-shrink:0}
+    .sr-meta .pk-alleg{width:124px}
+    .sr-meta .pk-class{width:142px;flex-shrink:0;font-size:.78rem}
+    .sr-meta .pk-class[data-off]{visibility:hidden}
+    .sr-add{margin-top:.55rem;background:none;border:1px dashed rgba(232,201,106,.3);
+      color:#bfae7d;font-family:'Cinzel',serif;font-size:.62rem;letter-spacing:.1em;
+      text-transform:uppercase;padding:.35rem .7rem;border-radius:2px;cursor:pointer}
+    .sr-add:hover{border-color:rgba(232,201,106,.6);color:#f0dca4}
     .pk-row .pk-name{max-width:15rem}
     .pk-note{font-size:.68rem;color:var(--text-muted);font-style:italic;margin-top:.25rem}
 
@@ -3640,11 +3682,9 @@ function openModal(bookId){
   // ── Setting & Age ──
   const gbSA = globalBooks[bookId] || {}
   const setView = document.getElementById('mSetting')
-  const setEdit = document.getElementById('cartoPrimary')
   const ageView = document.getElementById('mAge')
   const ageEdit = document.getElementById('mAgeEdit')
   if(setView) setView.innerHTML = settingDisplayHtml(bookId)
-  if(setEdit) setEdit.value = gbSA.setting || ''
   if(ageView) ageView.textContent = gbSA.age || '—'
   if(ageEdit) ageEdit.value = gbSA.age || ''
   const dl = document.getElementById('settingSuggest')
@@ -3785,7 +3825,7 @@ function applyEditMode(on){
   pendingPlaceKinds = {}
   pendingPlaceClasses = {}
   pendingPlaceAllegiance = {}
-  if(on) renderPlaceKinds()
+  renderCartoTab()
   // Update save button label based on role
   const saveBtn = document.getElementById('modalSaveBtn')
   if(saveBtn) saveBtn.textContent = isAdmin() ? 'Save Changes' : 'Submit for Review'
@@ -3984,7 +4024,7 @@ async function saveModalEdits(){
     type_list:       serializeTypeList(),
     author_list:     serializeAuthorList(),
     faction_list:    serializeFactionList(),
-    setting:         (document.getElementById('cartoPrimary')||{}).value?.trim() || null,
+    setting:         serializePrimary(),
     setting_list:    serializeSettings(),
     characters:      serializeCharacters(),
     age:             (document.getElementById('mAgeEdit')||{}).value || null,
@@ -6862,81 +6902,6 @@ function placesNamedBy(bookId){
 // Pending kind edits, applied to the shared map only on Save.
 let pendingPlaceKinds = {}
 
-function renderPlaceKinds(){
-  const bookId = modalBookId
-  const rows = document.getElementById('cartoKindRows')
-  if(!rows) return
-  // Read the live inputs, not the saved record: the pickers should follow
-  // what you are typing into the path, before any of it is saved.
-  const typed = []
-  const primary = (document.getElementById('cartoPrimary') || {}).value || ''
-  ;[primary, ...settingList].forEach(p => splitPlace(p).forEach(t => {
-    if(t && !typed.some(x => placeKey(x) === placeKey(t))) typed.push(t)
-  }))
-  const places = typed.length ? typed : placesNamedBy(bookId)
-  if(!places.length){ rows.innerHTML = '<div class="pk-note">Name a setting above first.</div>'; return }
-  const opts = k => '<option value=""' + (k ? '' : ' selected') + '>— not set —</option>'
-    + Object.keys(PLACE_KIND_GROUPS).map(g =>
-        '<optgroup label="' + esc(PLACE_KIND_GROUPS[g].label) + '">'
-        + PLACE_KIND_GROUPS[g].kinds.map(x =>
-            '<option value="' + esc(x) + '"' + (x === k ? ' selected' : '') + '>' + esc(x) + '</option>').join('')
-        + '</optgroup>').join('')
-  // The key goes in a data- attribute, NOT into an inline onchange. A place
-  // key can contain an apostrophe or a quote, and JSON.stringify emits
-  // double quotes, which close the attribute and leave the handler as an
-  // unparseable fragment — every pick then failed silently. Same trap the
-  // map pins hit; one delegated listener avoids it for good.
-  rows.innerHTML = places.map(p => {
-    const key = placeKey(p)
-    const cur = (key in pendingPlaceKinds) ? pendingPlaceKinds[key] : kindOf(p)
-    return '<div class="pk-row"><span class="pk-name">' + esc(p) + '</span>'
-      + '<select class="inscribe-select" data-pk="' + esc(key) + '">'
-      + opts(cur) + '</select>'
-      // Only craft and vehicles take a class. A Class box next to 'Segmentum'
-      // would be noise, so it is rendered for every row but hidden until the
-      // kind warrants one — hidden rather than re-rendered, so changing the
-      // kind does not yank focus out of the row you are working in.
-      + '<select class="inscribe-select pk-alleg" data-pa="' + esc(key) + '">'
-      + '<option value="">\u2014 held by \u2014</option>'
-      + Object.keys(ALLEGIANCE).map(a =>
-          '<option value="' + esc(a) + '"' + (a === allegianceSet(p) ? ' selected' : '')
-          + '>' + esc(a) + '</option>').join('')
-      + '</select>'
-      + '<input class="inscribe-input pk-class" data-pc="' + esc(key) + '"'
-      + ' placeholder="' + classLabelFor(cur) + '"'
-      + ' title="Ice, Death, Agri \u2014 or a hull: Gladius-class Frigate, Baneblade"'
-      + ' value="' + esc(classOf(p)) + '"' + (CLASS_KINDS.has(cur) ? '' : ' data-off="1"') + '>'
-      + '</div>'
-  }).join('')
-  if(!rows.dataset.bound){
-    rows.addEventListener('change', e => {
-      const al = e.target.closest('select[data-pa]')
-      if(al) setPlaceAllegiance(al.dataset.pa, al.value)
-      const sel = e.target.closest('select[data-pk]')
-      if(sel){
-        setPlaceKind(sel.dataset.pk, sel.value)
-        const cls = sel.parentNode.querySelector('input[data-pc]')
-        if(cls){
-          const off = !CLASS_KINDS.has(sel.value)
-          // data-off, not hidden: `hidden` pulls the box out of the flex row
-          // and every control after it slides left, so the columns stopped
-          // lining up between rows. This keeps the space and hides the box.
-          if(off) cls.setAttribute('data-off', '1'); else cls.removeAttribute('data-off')
-          cls.placeholder = classLabelFor(sel.value)
-          // A kind that cannot carry a class must not keep a stale one.
-          if(off && cls.value){ cls.value = ''; setPlaceClass(cls.dataset.pc, '') }
-        }
-      }
-    })
-    // 'input', not 'change': the preview should follow what is being typed,
-    // the same as the path fields above it.
-    rows.addEventListener('input', e => {
-      const cls = e.target.closest('input[data-pc]')
-      if(cls) setPlaceClass(cls.dataset.pc, cls.value)
-    })
-    rows.dataset.bound = '1'
-  }
-}
 
 // The preview below reads pendingPlaceKinds, but nothing was telling it to
 // redraw — so picking a kind updated the store silently and the badge only
@@ -7002,55 +6967,314 @@ Object.assign(window, {setPlaceKind, setPlaceClass, setPlaceAllegiance, renderPl
 // single line. It lives here now: a primary path, any number of further
 // places, and a kind per place. Picking from the gazetteer fills the whole
 // chain, so "Helsreach" becomes the full Segmentum-to-hive path in one go.
-let cartoAcSel = -1
+// ── SETTING ROWS ────────────────────────────────────────────────────────
+// One row per place. A row is a chain of tiers, broadest first, built as
+// chips exactly the way a faction lineage is — type a tier, press Enter.
+// Storage is unchanged, so nothing needed migrating: row 0 joined with ': '
+// is `setting`, the remaining rows are `setting_list`.
+//
+// Kind, allegiance and descriptor belong to ONE tier, not to the row, so the
+// controls act on whichever chip is highlighted. The leaf is highlighted by
+// default, because that is the tier you are almost always describing; click
+// an ancestor chip to describe that instead. This is what replaced the old
+// separate "Place kinds" section, which listed every tier of every row again
+// underneath and left you matching names up by eye.
+let settingRows = []
+let srSel   = []          // highlighted tier per row; clamped to the leaf
+let srAcSel = -1          // keyboard position in the suggestion list
+let srFocusRow = -1       // row whose input to restore after a re-render
 
-function cartoAcEl(inputId){ return document.getElementById(inputId + 'Ac') }
+function srSelIndex(i){
+  const t = settingRows[i] || []
+  if(!t.length) return -1
+  const s = srSel[i]
+  return (s === undefined || s < 0 || s >= t.length) ? t.length - 1 : s
+}
 
-function cartoLookup(inputId){
-  const inp = document.getElementById(inputId)
-  const ac  = cartoAcEl(inputId)
+function srNormalise(){
+  settingRows = settingRows.map(r => (r || []).map(String).filter(Boolean))
+  if(!settingRows.length) settingRows = [[]]
+}
+
+// ── render ──────────────────────────────────────────────────────────────
+function renderSettingRows(){
+  const host = document.getElementById('cartoRows')
+  const add  = document.getElementById('cartoAddRow')
+  if(!host) return
+  srNormalise()
+  if(add) add.style.display = modalEditMode ? '' : 'none'
+  if(!modalEditMode){ host.innerHTML = ''; return }
+
+  const kindOpts = k => '<option value=""' + (k ? '' : ' selected') + '>— not set —</option>'
+    + Object.keys(PLACE_KIND_GROUPS).map(g =>
+        '<optgroup label="' + esc(PLACE_KIND_GROUPS[g].label) + '">'
+        + PLACE_KIND_GROUPS[g].kinds.map(x =>
+            '<option value="' + esc(x) + '"' + (x === k ? ' selected' : '') + '>'
+            + esc(x) + '</option>').join('')
+        + '</optgroup>').join('')
+
+  host.innerHTML = settingRows.map((tiers, i) => {
+    const sel  = srSelIndex(i)
+    const name = sel >= 0 ? tiers[sel] : ''
+    const key  = placeKey(name)
+    const kind = name ? kindOf(name) : ''
+    // Every value rides in a data- attribute. A place name can hold an
+    // apostrophe or a quote, and building handlers by string concatenation
+    // has broken three separate controls in this file already.
+    const chips = tiers.map((t, j) =>
+        (j ? '<span class="sr-sep">›</span>' : '')
+      + '<span class="sr-chip' + (j === sel ? ' sel' : '') + '"'
+      + ' data-row="' + i + '" data-tier="' + j + '" title="' + esc(t) + '">'
+      + '<span>' + esc(t) + '</span>'
+      + '<button type="button" class="sr-x" data-row="' + i + '" data-del="' + j + '"'
+      + ' title="Remove this tier">&#10005;</button></span>').join('')
+
+    const ph = tiers.length ? 'narrower tier…'
+             : (i === 0 ? 'Broadest first, then Enter — Uriah System, Uriah III, Callidus Temple'
+                        : 'Another place…')
+    const meta = name ? (
+        '<div class="sr-meta">'
+      +   '<span class="sr-for" title="These apply to the highlighted tier">'
+      +     esc(name) + '</span>'
+      +   '<select class="inscribe-select" data-pk="' + esc(key) + '">' + kindOpts(kind) + '</select>'
+      +   '<select class="inscribe-select pk-alleg" data-pa="' + esc(key) + '">'
+      +     '<option value="">— held by —</option>'
+      +     Object.keys(ALLEGIANCE).map(a =>
+            '<option value="' + esc(a) + '"' + (a === allegianceSet(name) ? ' selected' : '')
+            + '>' + esc(a) + '</option>').join('')
+      +   '</select>'
+      +   '<input class="inscribe-input pk-class" data-pc="' + esc(key) + '"'
+      +     ' placeholder="' + classLabelFor(kind) + '"'
+      +     ' title="Ice, Death, Agri — or a hull: Gladius-class Frigate, Baneblade"'
+      +     ' value="' + esc(classOf(name)) + '"'
+      +     (CLASS_KINDS.has(kind) ? '' : ' data-off="1"') + '>'
+      + '</div>') : ''
+
+    return '<div class="sr-row" data-row="' + i + '">'
+      + '<div class="sr-head">'
+      +   '<div class="sr-path" data-pathrow="' + i + '">' + chips
+      +     '<input class="sr-input" data-row="' + i + '" autocomplete="off"'
+      +     ' placeholder="' + esc(ph) + '"></div>'
+      +   '<button type="button" class="sr-drop" data-droprow="' + i + '"'
+      +   ' title="Remove this place">&#10005;</button>'
+      + '</div>'
+      + '<div class="carto-ac sr-ac" data-ac="' + i + '" style="display:none"></div>'
+      + meta
+      + '</div>'
+  }).join('')
+
+  // A full re-render replaces the inputs, so focus has to be put back or
+  // every Enter would drop you out of the row you are working in.
+  if(srFocusRow >= 0){
+    const inp = host.querySelector('.sr-input[data-row="' + srFocusRow + '"]')
+    if(inp) inp.focus()
+    srFocusRow = -1
+  }
+}
+
+// ── suggestions ─────────────────────────────────────────────────────────
+function srAc(i){ return document.querySelector('.sr-ac[data-ac="' + i + '"]') }
+
+function srLookup(i){
+  const host = document.getElementById('cartoRows')
+  const inp  = host && host.querySelector('.sr-input[data-row="' + i + '"]')
+  const ac   = srAc(i)
   if(!inp || !ac) return
-  // Suggest on the LAST tier only: once a path is part-written, you are
-  // naming the next place down, not re-naming the whole chain.
-  const tail = inp.value.split(':').pop().trim()
-  const hits = gazSuggest(tail, 8)
-  cartoAcSel = -1
-  if(!hits.length){ ac.style.display = 'none'; ac.innerHTML = ''; cartoRefreshPreview(); return }
-  // JSON.stringify emits double quotes, which closed the onclick="..."
-  // attribute and left the handler unparseable. The name rides in a data
-  // attribute instead, picked up by the delegated listener below.
+  const frag = inp.value.trim()
+  const hits = frag ? gazSuggest(frag, 8) : []
+  srAcSel = -1
+  if(!hits.length){ ac.style.display = 'none'; ac.innerHTML = ''; return }
   ac.innerHTML = hits.map(h => {
-    const g = GAZ[h] || {}
     const anc = gazPath(h).slice(0, -1).join(': ')
-    return '<button type="button" data-place="' + esc(h) + '">' + esc(h)
-      + '<small>' + esc(placeKindOf(h)) + (anc ? ' · ' + esc(anc) : '')
+    return '<button type="button" data-place="' + esc(h) + '" data-row="' + i + '">'
+      + esc(h) + '<small>' + esc(placeKindOf(h)) + (anc ? ' · ' + esc(anc) : '')
       + '</small></button>'
   }).join('')
   ac.style.display = 'block'
-  cartoRefreshPreview()
 }
 
-// Taking a suggestion replaces the whole field with the gazetteer's own
-// path — that is the point of the feature. Typing a place the gazetteer has
-// never heard of still works; it is simply left as written.
-function cartoPick(inputId, name){
-  const inp = document.getElementById(inputId)
-  const ac  = cartoAcEl(inputId)
-  if(!inp) return
-  const full = gazPathString(name) || name
-  if(inputId === 'cartoExtra'){
-    if(!settingList.some(x => placeKey(x) === placeKey(full))) settingList.push(full)
-    inp.value = ''
-    renderSettingTags()
-  } else {
-    inp.value = full
-  }
+// Taking a suggestion fills the row with the gazetteer's whole chain — that
+// is the point of the feature. A place the gazetteer has never heard of is
+// still accepted, and simply kept as written.
+function srPick(i, name){
+  const chain = gazPath(name)
+  settingRows[i] = chain.length ? chain.slice() : [name]
+  srSel[i] = settingRows[i].length - 1
+  const ac = srAc(i)
   if(ac){ ac.style.display = 'none'; ac.innerHTML = '' }
   cartoAdoptKinds(name)
-  cartoRefreshPreview()
-  renderPlaceKinds()
-  inp.focus()
+  srFocusRow = i
+  renderSettingRows()
 }
+
+function srAddTier(i, text){
+  const v = String(text || '').trim()
+  if(!v) return
+  // A pasted or typed colon path expands into one chip per tier, so the two
+  // ways of entering a chain end up identical.
+  const parts = splitPlace(v)
+  settingRows[i] = (settingRows[i] || []).concat(parts)
+  srSel[i] = settingRows[i].length - 1
+  const known = gazFind(parts[parts.length - 1])
+  if(known) cartoAdoptKinds(known)
+  srFocusRow = i
+  renderSettingRows()
+}
+
+function srKeydown(e, i){
+  const ac = srAc(i)
+  const btns = ac && ac.style.display !== 'none' ? [...ac.querySelectorAll('button')] : []
+  if(btns.length && (e.key === 'ArrowDown' || e.key === 'ArrowUp')){
+    e.preventDefault()
+    srAcSel += (e.key === 'ArrowDown' ? 1 : -1)
+    if(srAcSel < 0) srAcSel = btns.length - 1
+    if(srAcSel >= btns.length) srAcSel = 0
+    btns.forEach((b, n) => b.classList.toggle('sel', n === srAcSel))
+    btns[srAcSel].scrollIntoView({block:'nearest'})
+    return
+  }
+  if(e.key === 'Escape' && ac){ ac.style.display = 'none'; return }
+  if(e.key === 'Backspace' && !e.target.value && (settingRows[i] || []).length){
+    e.preventDefault()
+    settingRows[i].pop()
+    srSel[i] = settingRows[i].length - 1
+    srFocusRow = i
+    renderSettingRows()
+    return
+  }
+  if(e.key !== 'Enter') return
+  e.preventDefault()
+  if(srAcSel >= 0 && btns[srAcSel]){ srPick(i, btns[srAcSel].dataset.place); return }
+  srAddTier(i, e.target.value)
+}
+
+// ── row and tier operations ─────────────────────────────────────────────
+function srAddRow(){
+  settingRows.push([])
+  srFocusRow = settingRows.length - 1
+  renderSettingRows()
+}
+function srDropRow(i){
+  settingRows.splice(i, 1)
+  srSel.splice(i, 1)
+  if(!settingRows.length) settingRows = [[]]
+  renderSettingRows()
+}
+function srDropTier(i, j){
+  if(!settingRows[i]) return
+  settingRows[i].splice(j, 1)
+  srSel[i] = Math.min(srSel[i] === undefined ? 99 : srSel[i], settingRows[i].length - 1)
+  renderSettingRows()
+}
+function srSelectTier(i, j){ srSel[i] = j; renderSettingRows() }
+
+// ── load / save ─────────────────────────────────────────────────────────
+// Name kept: several callers outside this block still use it.
+function loadSettingList(bookId){
+  const gb = globalBooks[bookId] || {}
+  const rest = []
+  try{
+    const p = JSON.parse(gb.setting_list || '[]')
+    if(Array.isArray(p)) p.filter(Boolean).forEach(s => rest.push(String(s)))
+  }catch(e){
+    String(gb.setting_list || '').split(';').map(s => s.trim()).filter(Boolean)
+      .forEach(s => rest.push(s))
+  }
+  settingRows = [splitPlace(gb.setting || '')].concat(rest.map(splitPlace))
+  srSel = []
+  srNormalise()
+  renderSettingRows()
+}
+
+function srRowStrings(){ return settingRows.map(r => r.join(': ')).filter(Boolean) }
+function serializePrimary(){ return srRowStrings()[0] || null }
+function serializeSettings(){
+  const rest = srRowStrings().slice(1)
+  return rest.length ? JSON.stringify(rest) : null
+}
+
+// Kept as an alias: applyEditMode and others still call these names.
+function renderPlaceKinds(){ renderSettingRows() }
+function renderSettingTags(){ renderSettingRows() }
+function removeSetting(i){ srDropRow(i) }
+
+// ── preview (view mode only) ────────────────────────────────────────────
+// While editing, the rows ARE the preview and the space is better spent on
+// them. In view mode this is the whole content of the tab.
+function cartoRefreshPreview(){
+  const prev = document.getElementById('cartoPreview')
+  const head = document.getElementById('cartoPreviewHead')
+  const on   = !modalEditMode
+  if(head) head.style.display = on ? '' : 'none'
+  if(!prev) return
+  prev.style.display = on ? '' : 'none'
+  if(!on) return
+  const folded = foldRawPaths(srRowStrings())
+  prev.innerHTML = folded.length
+    ? folded.map(t => settingPathHtml(t, true)).join('')
+    : '<span style="color:var(--text-muted);font-style:italic">Nothing set yet.</span>'
+}
+
+function renderCartoTab(){
+  if(!document.getElementById('cartoRows')) return
+  renderSettingRows()
+  cartoRefreshPreview()
+  const help = document.getElementById('cartoHelp')
+  if(help) help.style.display = modalEditMode ? '' : 'none'
+}
+
+// ── one delegated listener set, bound once ──────────────────────────────
+;(function bindSettingRows(){
+  const host = document.getElementById('cartoRows')
+  if(!host || host.dataset.bound) return
+  host.addEventListener('input', e => {
+    const inp = e.target.closest('.sr-input')
+    if(inp){ srLookup(+inp.dataset.row); return }
+    const cls = e.target.closest('input[data-pc]')
+    if(cls) setPlaceClass(cls.dataset.pc, cls.value)
+  })
+  host.addEventListener('keydown', e => {
+    const inp = e.target.closest('.sr-input')
+    if(inp) srKeydown(e, +inp.dataset.row)
+  })
+  host.addEventListener('change', e => {
+    const al = e.target.closest('select[data-pa]')
+    if(al){ setPlaceAllegiance(al.dataset.pa, al.value); return }
+    const sel = e.target.closest('select[data-pk]')
+    if(sel){
+      setPlaceKind(sel.dataset.pk, sel.value)
+      renderSettingRows()      // the descriptor box appears or goes with the kind
+    }
+  })
+  // mousedown, not click: it fires before the input's blur, so a pick lands
+  // even though focus is leaving the field.
+  host.addEventListener('mousedown', e => {
+    const pick = e.target.closest('.sr-ac button[data-place]')
+    if(pick){ e.preventDefault(); srPick(+pick.dataset.row, pick.dataset.place); return }
+    const x = e.target.closest('.sr-x')
+    if(x){ e.preventDefault(); srDropTier(+x.dataset.row, +x.dataset.del); return }
+    const drop = e.target.closest('.sr-drop')
+    if(drop){ e.preventDefault(); srDropRow(+drop.dataset.droprow); return }
+    const chip = e.target.closest('.sr-chip')
+    if(chip){ e.preventDefault(); srSelectTier(+chip.dataset.row, +chip.dataset.tier); return }
+    const path = e.target.closest('.sr-path')
+    if(path){
+      const inp = path.querySelector('.sr-input')
+      if(inp && e.target === path) inp.focus()
+    }
+  })
+  const add = document.getElementById('cartoAddRow')
+  if(add) add.addEventListener('click', srAddRow)
+  host.dataset.bound = '1'
+})()
+
+// Dismiss any open suggestion list on an outside click.
+document.addEventListener('mousedown', e => {
+  document.querySelectorAll('.sr-ac').forEach(ac => {
+    if(ac.style.display !== 'none' && !ac.contains(e.target)
+       && !e.target.closest('.sr-input')) ac.style.display = 'none'
+  })
+})
 
 // The gazetteer knows what each place IS, so taking a suggestion also fills
 // in the kinds for every tier of the chain — but only where you have not
@@ -7058,101 +7282,15 @@ function cartoPick(inputId, name){
 function cartoAdoptKinds(name){
   gazPath(name).forEach(t => {
     const key = placeKey(t), k = (GAZ[t] || {}).k
-    if(!k || !PLACE_KIND_GROUP[k]) return          // Segmentum/Sector are not badge kinds
+    if(!k || !PLACE_KIND_GROUP[k]) return
     if(placeKinds[key] || pendingPlaceKinds[key]) return
     pendingPlaceKinds[key] = k
   })
 }
 
-function cartoKeydown(e, inputId){
-  const ac = cartoAcEl(inputId)
-  const btns = ac && ac.style.display !== 'none' ? [...ac.querySelectorAll('button')] : []
-  if(btns.length && (e.key === 'ArrowDown' || e.key === 'ArrowUp')){
-    e.preventDefault()
-    cartoAcSel += (e.key === 'ArrowDown' ? 1 : -1)
-    if(cartoAcSel < 0) cartoAcSel = btns.length - 1
-    if(cartoAcSel >= btns.length) cartoAcSel = 0
-    btns.forEach((b,i) => b.classList.toggle('sel', i === cartoAcSel))
-    btns[cartoAcSel].scrollIntoView({block:'nearest'})
-    return
-  }
-  if(e.key === 'Escape' && ac){ ac.style.display = 'none'; return }
-  if(e.key === 'Backspace' && inputId === 'cartoExtra' && !e.target.value && settingList.length){
-    settingList.pop(); renderSettingTags(); renderPlaceKinds(); return
-  }
-  if(e.key !== 'Enter') return
-  e.preventDefault()
-  if(cartoAcSel >= 0 && btns[cartoAcSel]){ btns[cartoAcSel].click(); return }
-  if(inputId === 'cartoExtra'){
-    const v = e.target.value.trim()
-    if(v && !settingList.some(x => placeKey(x) === placeKey(v))){
-      settingList.push(v); e.target.value = ''; renderSettingTags()
-    }
-  }
-  if(ac) ac.style.display = 'none'
-  cartoRefreshPreview()
-  renderPlaceKinds()
-}
+Object.assign(window, {renderCartoTab, renderSettingRows, removeSetting,
+                       srAddRow, srDropRow})
 
-// Live preview, rendered by the same function the Summary tab uses, so what
-// you see here is literally what the dossier will show.
-function cartoRefreshPreview(){
-  const prev = document.getElementById('cartoPreview')
-  const pathEl = document.getElementById('cartoPrimaryPath')
-  const primary = (document.getElementById('cartoPrimary') || {}).value || ''
-  if(pathEl){
-    const leaf = splitPlace(primary).pop() || ''
-    const known = gazFind(leaf)
-    pathEl.textContent = known
-      ? (splitPlace(primary).length > 1 ? '' : 'Gazetteer: ' + gazPathString(known))
-      : (leaf ? 'Not in the gazetteer — kept as typed.' : '')
-  }
-  if(!prev) return
-  const folded = foldRawPaths([primary, ...settingList].filter(p => String(p).trim()))
-  if(!folded.length){ prev.innerHTML = '<span style="color:var(--text-muted);font-style:italic">Nothing set yet.</span>'; return }
-  // Full chains here: this is the preview you check your entry against, so
-  // it should show what folded into what rather than hiding it behind hover.
-  prev.innerHTML = folded.map(t => settingPathHtml(t, true)).join('')
-}
-
-// Opening the tab loads this book's places into the fields.
-function renderCartoTab(){
-  const inp = document.getElementById('cartoPrimary')
-  if(!inp) return
-  const gb = globalBooks[modalBookId] || {}
-  if(document.activeElement !== inp) inp.value = gb.setting || ''
-  renderPlaceKinds()
-  cartoRefreshPreview()
-  const head = document.getElementById('cartoPreviewHead')
-  if(head){
-    head.textContent = modalEditMode ? 'As it will read' : 'Places'
-    head.style.marginTop = modalEditMode ? '1.1rem' : '0'
-  }
-}
-
-// One delegated listener per list. mousedown fires before the input's blur,
-// so the pick lands even though focus is leaving the field.
-;['cartoPrimary','cartoExtra'].forEach(id => {
-  const ac = document.getElementById(id + 'Ac')
-  if(!ac) return
-  ac.addEventListener('mousedown', e => {
-    const btn = e.target.closest('button[data-place]')
-    if(!btn) return
-    e.preventDefault()
-    cartoPick(id, btn.dataset.place)
-  })
-})
-
-// Dismiss an open suggestion list on an outside click.
-document.addEventListener('mousedown', e => {
-  ['cartoPrimary','cartoExtra'].forEach(id => {
-    const ac = cartoAcEl(id)
-    if(ac && ac.style.display !== 'none' && !ac.contains(e.target)
-       && e.target !== document.getElementById(id)) ac.style.display = 'none'
-  })
-})
-
-Object.assign(window, {cartoLookup, cartoPick, cartoKeydown, renderCartoTab})
 
 
 // ── Place kinds ─────────────────────────────────────────────────────────
@@ -7962,7 +8100,7 @@ Object.assign(window, {authorTagKeydown, removeAuthorTag})
 // "Vulkan, Lord of Drakes" would otherwise be split into bogus halves.
 // Whatever is still sitting in the box is committed on blur and again just
 // before save, so a half-typed entry is never silently dropped.
-const TAG_INPUT_IDS = ['authorTagInput','factionTagInput','cartoExtra',
+const TAG_INPUT_IDS = ['authorTagInput','factionTagInput',
                        'characterTagInput','seriesExtraInput','containedTagInput','lineageInput']
 
 function commitPendingTags(){ TAG_INPUT_IDS.forEach(commitPendingTag) }
@@ -7979,9 +8117,6 @@ function commitPendingTag(id){
       inp.value = ''; break
     case 'factionTagInput':
       if(!has(extraFactionList, val)){ extraFactionList.push(val); renderFactionTags() }
-      inp.value = ''; break
-    case 'cartoExtra':
-      if(!has(settingList, val)){ settingList.push(val); renderSettingTags() }
       inp.value = ''; break
     case 'characterTagInput':
       if(!has(characterList, val)){ characterList.push(val); renderCharacterTags() }
@@ -8816,38 +8951,6 @@ function setAosVisible(on){
 }
 Object.assign(window, {setAosVisible})
 
-// ── ADDITIONAL SETTINGS ───────────────────────────────────────────────────
-// setting = primary (may nest with a colon, e.g. "Armageddon: Hive Tartarus")
-// setting_list = JSON array of further settings the story also visits
-let settingList = []
-
-function loadSettingList(bookId){
-  settingList = []
-  const gb = globalBooks[bookId] || {}
-  try{ const p = JSON.parse(gb.setting_list || '[]'); if(Array.isArray(p)) settingList = p.filter(Boolean).map(String) }
-  catch(e){ settingList = String(gb.setting_list || '').split(';').map(s=>s.trim()).filter(Boolean) }
-  renderSettingTags()
-}
-
-function renderSettingTags(){
-  // a new "also set in" place needs its own picker straight away
-  if(modalEditMode) setTimeout(renderPlaceKinds, 0)
-  const wrap = document.getElementById('cartoExtraWrap')
-  const input = document.getElementById('cartoExtra')
-  if(!wrap || !input) return
-  wrap.querySelectorAll('.tag-pill').forEach(el => el.remove())
-  settingList.forEach((s, i) => {
-    const pill = document.createElement('span')
-    pill.className = 'tag-pill'
-    pill.innerHTML = '<span>' + esc(s) + '</span>'
-      + '<button class="tag-pill-remove" onclick="removeSetting(' + i + ')" title="Remove">&#10005;</button>'
-    wrap.insertBefore(pill, input)
-  })
-  cartoRefreshPreview()
-}
-
-function removeSetting(i){ settingList.splice(i,1); renderSettingTags() }
-function serializeSettings(){ return settingList.length ? JSON.stringify(settingList) : null }
 
 // Primary plus every additional setting — used by filters and search
 // Every distinct Subject in use. A Subject is the broad topic a book belongs
@@ -9713,38 +9816,20 @@ Object.assign(window, {exportFullData, openImportPicker, handleImportFile, close
           <div class="content-panel" id="panelCarto" style="display:none">
             <div style="padding-top:.6rem;flex:1;overflow-y:auto;padding-right:.4rem">
 
-              <div class="ow-sub modal-edit-field" style="margin-top:0;display:none">Primary setting</div>
-              <div class="carto-field modal-edit-field" style="display:none">
-                <input class="inscribe-input" id="cartoPrimary" autocomplete="off"
-                  placeholder="Type a place — Helsreach, Cadia, Macragge…"
-                  oninput="cartoLookup('cartoPrimary')" onkeydown="cartoKeydown(event,'cartoPrimary')"/>
-                <div class="carto-ac" id="cartoPrimaryAc" style="display:none"></div>
-                <div class="carto-resolved" id="cartoPrimaryPath"></div>
-              </div>
-
-              <div class="ow-sub modal-edit-field" style="display:none">Also set in</div>
-              <div class="carto-field modal-edit-field" style="display:none">
-                <div class="tag-input-wrap" id="cartoExtraWrap" style="min-height:34px"
-                     onclick="document.getElementById('cartoExtra').focus()">
-                  <input class="tag-input-field" id="cartoExtra" autocomplete="off"
-                    placeholder="Further worlds or locations, then Enter…"
-                    oninput="cartoLookup('cartoExtra')" onkeydown="cartoKeydown(event,'cartoExtra')"/>
-                </div>
-                <div class="carto-ac" id="cartoExtraAc" style="display:none"></div>
-              </div>
-
-              <div class="ow-sub modal-edit-field" style="display:none">Place kinds</div>
-              <div class="pk-rows modal-edit-field" id="cartoKindRows" style="display:none"></div>
-              <div class="pk-note modal-edit-field" style="display:none">Set once per place — every book that visits it shows the same badge.</div>
+              <div class="ow-sub modal-edit-field" style="margin-top:0;display:none">Places in this story</div>
+              <div class="sr-rows modal-edit-field" id="cartoRows" style="display:none"></div>
+              <button type="button" class="sr-add modal-edit-field" id="cartoAddRow" style="display:none">+ Add a place</button>
 
               <div class="ow-sub" id="cartoPreviewHead" style="margin-top:0">Places</div>
               <div class="carto-preview" id="cartoPreview"></div>
 
-              <div class="carto-help modal-edit-field" style="display:none">
-                Broadest container first, separated by colons. Picking a place from the
-                gazetteer fills the whole chain and its kind for you; anything not in the
-                gazetteer can still be typed by hand. One tier is a complete setting —
-                most of the galaxy has no recorded sub-sector.
+              <div class="carto-help modal-edit-field" id="cartoHelp" style="display:none">
+                One row per place, broadest tier first — type a tier and press Enter,
+                Backspace to take the last one back. Picking from the gazetteer fills the
+                whole chain and its kinds at once; anything it has never heard of is kept
+                as written. Kind, allegiance and type apply to the highlighted tier, so
+                click a different chip to describe that one. One tier is a complete
+                setting — most of the galaxy has no recorded sub-sector.
               </div>
             </div>
           </div>
